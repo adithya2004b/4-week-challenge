@@ -1,0 +1,5 @@
+From: Rahul Verma <rahul@quantum.example>
+Date: 2026-11-14
+Subject: Wrong item
+
+You shipped 4mm cable instead of 2.5mm. We ordered 5 rolls. Very disappointed. Order MS-10310.

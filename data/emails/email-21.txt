@@ -1,0 +1,5 @@
+From: Neha Joshi <neha@pioneer.example>
+Date: 2026-11-15
+Subject: Invoice overcharged?
+
+The price on our invoice for order MS-10188 looks higher than your catalog. Please check.

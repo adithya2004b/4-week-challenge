@@ -1,0 +1,6 @@
+From: Procurement <proc@apex.example>
+Date: 2026-12-03
+Subject: Late deliveries again
+
+Our orders keep arriving late. Please list the status of all our open orders and when each will arrive.
+Apex Industries procurement

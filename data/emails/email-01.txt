@@ -1,0 +1,11 @@
+From: Ritu Sharma <ritu@bharat.example>
+Date: 2026-11-02
+Subject: Order request
+
+Hi,
+
+Please raise an order for 40 x MS-VLV-0200 and 10 x MS-PMP-0100. We need delivery by 20 Nov.
+
+Regards,
+Ritu Sharma
+Bharat Pumps Pvt Ltd

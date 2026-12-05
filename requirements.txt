@@ -1,0 +1,3 @@
+# Runtime + dev dependencies (pinned to what was actually installed and tested).
+anthropic==2.17.0
+pytest==9.2.0

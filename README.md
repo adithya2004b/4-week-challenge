@@ -1,10 +1,29 @@
-# 4-week-challenge — Desk for Meridian Supply Co.
+# Desk — Meridian Supply Co. customer-operations agent
 
-One continuously evolving application, **Desk**, built across the 15 challenges of
-*Agentic AI Engineering: 15 Progressive Coding Challenges*.
+One continuously evolving application built across the 15 challenges of
+*Agentic AI Engineering: 15 Progressive Coding Challenges*. Each challenge lands on `main` through its own
+branch (`challenge/chNN-...`) and PR, and is marked with an annotated tag (`ch01` ... `ch15`).
 
-Each challenge lives on its own branch (`challenge/chNN-...`), lands via its own PR into
-`main`, and is marked with an annotated tag (`ch01` ... `ch15`).
+## Quick start
+```bash
+python3 -m venv .venv && . .venv/bin/activate
+pip install -r requirements.txt && pip install -e .
+python scripts/generate_data.py      # seeded synthetic data -> data/
+python scripts/validate_data.py      # 19 dataset checks
+pytest                               # test suite
+```
+Credentials: copy `.env.example` to `.env`. With no `ANTHROPIC_API_KEY`, set `DESK_PROVIDER=mock` for the
+offline deterministic provider (clearly labelled in output; see NOTES.md for what that does and does not prove).
 
-This initial commit only bootstraps `main` (GitHub cannot open a PR into a branch that does not exist yet).
-All project work follows through branches and PRs.
+## Layout
+| Path | Purpose |
+|---|---|
+| `src/desk/` | the application |
+| `data/` | catalog.csv, orders.db, policies/, emails/, PLANTED_MISMATCHES.json (generated, seed 20260604) |
+| `scripts/` | data generation and validation |
+| `tests/` | automated tests |
+| `docs/CHECKLIST.md` | all 15 challenges and acceptance criteria |
+| `NOTES.md` `ACTIVITY_LOG.md` `ARCHITECTURE.md` `DECISIONS.md` `AGENTS.md` | project documentation |
+
+## Progress
+See `ACTIVITY_LOG.md` for branches, PR URLs, merge SHAs and tags (only verified items are recorded).

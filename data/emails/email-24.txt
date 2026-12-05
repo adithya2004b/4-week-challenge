@@ -1,0 +1,5 @@
+From: Ritu Sharma <ritu@bharat.example>
+Date: 2026-11-19
+Subject: Return request
+
+We want to return 5 unopened hex bolt packs from order MS-10100. Delivered 10 days ago.
