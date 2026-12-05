@@ -23,7 +23,9 @@ def build_parser() -> argparse.ArgumentParser:
     a.add_argument("--model", help="override DESK_MODEL")
     a.add_argument("--temperature", type=float, help="sampling temperature (0-1)")
     a.add_argument("--no-rag", action="store_true", help="skip retrieval and call the model directly (Challenge 1 behaviour)")
-    a.add_argument("--debug", action="store_true", help="print retrieved chunks and similarity scores")
+    a.add_argument("--debug", action="store_true", help="print the search query, retrieved chunks and scores")
+    a.add_argument("--naive", action="store_true", help="use the Challenge 4 pipeline (fixed chunks, dense top-k, needs `desk ingest`)")
+    a.add_argument("--as-of", help="YYYY-MM-DD: ignore policy documents not yet effective on this date (default: today)")
     a.add_argument("-k", type=int, default=4, help="chunks to retrieve (default 4)")
     i = sub.add_parser("ingest", help="chunk, embed and index policies/ into the vector store (idempotent)")
     i.add_argument("--policies", default="data/policies")
@@ -35,6 +37,9 @@ def build_parser() -> argparse.ArgumentParser:
     c.add_argument("--rag", action="store_true", help="ground answers in the policy index (naive: query = latest message)")
     c.add_argument("--debug", action="store_true", help="with --rag, print retrieved chunks each turn")
     c.add_argument("--pin-first", action="store_true", help="keep the first user message when the window slides")
+    r = sub.add_parser("eval-rag", help="golden-set retrieval metrics (recall@5, MRR) and the ablation table")
+    r.add_argument("--golden", default="data/eval/golden.jsonl")
+    r.add_argument("--data", default="data")
     e = sub.add_parser("extract", help="extract structured OrderRequests from all emails -> results.jsonl (+ needs_review.jsonl)")
     e.add_argument("--emails", default="data/emails")
     e.add_argument("--out", default="results.jsonl")
@@ -70,13 +75,36 @@ def main(argv: list[str] | None = None) -> int:
         try:
             retriever = None
             if args.rag:
-                store = _open_store()
-                retriever = lambda q: store.search(q, 4)
+                from .rag import load_retriever
+                from .llm import make_backend
+                ret, be = load_retriever(), make_backend(settings)
+                from .retrieval import rewrite_query
+
+                def retriever(q, hist):
+                    rq = rewrite_query(hist, q, settings, be)
+                    tr = ret.search(rq)
+                    return tr.final, rq, ret.superseded_note(tr.final)
             run_chat(settings, model=args.model, window=args.window or int(os.environ.get("DESK_WINDOW_TOKENS", 8000)), pin_first=args.pin_first,
                      retriever=retriever, debug=args.debug)
         except DeskError as exc:
             print(f"desk: error: {exc}", file=sys.stderr)
             return 1
+        return 0
+    if args.cmd == "eval-rag":
+        from pathlib import Path
+        from .llm import make_backend
+        from .rag_eval import ablation, format_ablation, load_golden
+        d = Path(args.data)
+        try:
+            g = load_golden(Path(args.golden))
+        except FileNotFoundError as exc:
+            print(f"desk: error: {exc.filename} not found", file=sys.stderr)
+            return 1
+        res = ablation(g, d / "policies", d / "catalog.csv", settings, make_backend(settings))
+        print(f"Golden set: {args.golden} ({len(g)} questions)\n")
+        print(format_ablation(res))
+        print("\nreranker = lexical pairwise stand-in (NOT a cross-encoder); embeddings = hashing (lexical, NOT semantic)"
+              + ("; query rewriter = heuristic MOCK" if settings.provider == "mock" else ""))
         return 0
     if args.cmd == "ingest":
         from pathlib import Path
@@ -117,15 +145,21 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     try:
         if not args.no_rag:
-            from .rag import answer, format_hits
-            try:
-                store = _open_store()
-            except DeskError as exc:
-                print(f"desk: error: {exc}", file=sys.stderr)
-                return 1
-            rr = answer(args.question, settings, store, model=args.model, k=args.k)
+            from .rag import answer, answer_hybrid, format_hits, load_retriever
+            if args.naive:
+                try:
+                    rr = answer(args.question, settings, _open_store(), model=args.model, k=args.k)
+                except DeskError as exc:
+                    print(f"desk: error: {exc}", file=sys.stderr)
+                    return 1
+            else:
+                from datetime import date
+                rr = answer_hybrid(args.question, settings, load_retriever(), model=args.model,
+                                   as_of=date.fromisoformat(args.as_of) if args.as_of else date.today())
             if args.debug:
                 print(format_hits(rr.hits) + "\n")
+            for n in rr.notes:
+                print(f"NOTE: {n}")
             print(rr.text)
             if rr.invalid_citations:
                 print(f"\nWARNING: citations not among the retrieved chunks: {', '.join(rr.invalid_citations)}")

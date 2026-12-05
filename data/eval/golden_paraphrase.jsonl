@@ -1,0 +1,10 @@
+{"id": "p01", "category": "paraphrase", "question": "How many days do I have to send back a box I have already opened?", "history": [], "expect": [{"doc": "returns-update-2026.md", "contains": "within 7 days of delivery"}]}
+{"id": "p02", "category": "paraphrase", "question": "Money-back period for sealed goods?", "history": [], "expect": [{"doc": "returns-update-2026.md", "contains": "within 30 days of delivery"}, {"doc": "returns.md", "contains": "within 30 days of delivery"}]}
+{"id": "p03", "category": "paraphrase", "question": "What is the shipping fee to the far-flung islands?", "history": [], "expect": [{"doc": "shipping.md", "contains": "| D | Remote / island"}]}
+{"id": "p04", "category": "paraphrase", "question": "Who signs off on really big money-back requests?", "history": [], "expect": [{"doc": "refunds-and-approvals.md", "contains": "Finance director approval"}]}
+{"id": "p05", "category": "paraphrase", "question": "How long will you stand behind a pump I purchased?", "history": [], "expect": [{"doc": "warranty.md", "contains": "| Pumps | 18 months"}]}
+{"id": "p06", "category": "paraphrase", "question": "Is it okay to ask for my order to be called off once it is on a truck?", "history": [], "expect": [{"doc": "order-cancellation.md", "contains": "cannot be cancelled"}]}
+{"id": "p07", "category": "paraphrase", "question": "What penalty do I pay for settling an invoice late?", "history": [], "expect": [{"doc": "credit-terms.md", "contains": "1.5% interest per month"}]}
+{"id": "p08", "category": "paraphrase", "question": "Do you give cheaper rates when I buy in large amounts?", "history": [], "expect": [{"doc": "bulk-pricing.md", "contains": "| 250 to 499 | 12% |"}]}
+{"id": "p09", "category": "paraphrase", "question": "If the courier broke my goods, how fast must I tell you?", "history": [], "expect": [{"doc": "damaged-goods.md", "contains": "within 5 business days of delivery"}]}
+{"id": "p10", "category": "paraphrase", "question": "How long do you keep my purchase history?", "history": [], "expect": [{"doc": "privacy-and-data-handling.md", "contains": "7 years"}]}

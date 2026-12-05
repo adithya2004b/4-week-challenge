@@ -121,14 +121,15 @@ class TurnStream:
                 raise DeskError(f"The API rejected the request (HTTP {exc.status_code}): {exc.message}") from exc
 
 
-RAG_CHAT_RULES = ("Answer policy questions using ONLY the CONTEXT below and cite excerpts like [returns.md#1]. "
+RAG_CHAT_RULES = ("Answer policy and catalog questions using ONLY the CONTEXT below and cite excerpts like [returns.md#1]. "
+                  "If excerpts disagree, the later effective date governs: say which document you used. "
                   "If the CONTEXT does not contain the answer, reply exactly: Not in the documents.")
 HELP = "Commands: /reset  /save <name>  /load <name>  /help  /quit"
 
 
 def run_chat(settings: Settings, *, backend=None, model: str | None = None, window: int = 8000, pin_first: bool = False,
              read: Callable[[str], str] = input, write: Callable[[str], None] = lambda s: print(s, end="", flush=True),
-             base: Path | None = None, sleep=time.sleep, retriever: Callable[[str], list] | None = None, debug: bool = False) -> Session:
+             base: Path | None = None, sleep=time.sleep, retriever: Callable[[str, list[str]], tuple[list, str, list[str]]] | None = None, debug: bool = False) -> Session:
     backend = backend or make_backend(settings)
     model = model or settings.model
     sess = Session()
@@ -169,10 +170,11 @@ def run_chat(settings: Settings, *, backend=None, model: str | None = None, wind
         system, hits = CHAT_SYSTEM_PROMPT, []
         if retriever is not None:
             from .rag import format_hits, rag_system
-            hits = retriever(line)   # naive on purpose: the raw message is the search query (no history, no rewriting)
-            system = rag_system(hits, base=CHAT_SYSTEM_PROMPT + "\n\n" + RAG_CHAT_RULES)
+            user_turns = [m["content"] for m in sess.messages if m["role"] == "user"]
+            hits, rq, notes = retriever(line, user_turns)   # Ch5: the callback may rewrite the query using earlier user turns
+            system = rag_system(hits, base=CHAT_SYSTEM_PROMPT + "\n\n" + RAG_CHAT_RULES, notes=notes)
             if debug:
-                write(format_hits(hits) + "\n")
+                write((f"search query: {rq}\n" if rq != line else "") + format_hits(hits) + "\n")
         params = dict(model=model, max_tokens=1024, system=system, messages=sent)
         ts = TurnStream(backend, params, settings, sleep)
         write("desk> ")

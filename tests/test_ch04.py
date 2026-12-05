@@ -161,10 +161,10 @@ def test_rag_request_matches_real_sdk_signature(store):
 # ---------------------------------------------------------------- cli + chat
 def test_cli_ask_requires_index_then_works(tmp_path, monkeypatch, capsys):
     monkeypatch.setenv("DESK_PROVIDER", "mock"); monkeypatch.setenv("DESK_INDEX_DIR", str(tmp_path / "ix"))
-    assert cli.main(["ask", "return window?"]) == 1 and "desk ingest" in capsys.readouterr().err
+    assert cli.main(["ask", "--naive", "return window?"]) == 1 and "desk ingest" in capsys.readouterr().err
     assert cli.main(["ingest", "--policies", str(POL)]) == 0 and "+13 added" in capsys.readouterr().out
     assert cli.main(["ingest", "--policies", str(POL)]) == 0 and "13 unchanged" in capsys.readouterr().out
-    assert cli.main(["ask", "--debug", "What is the freight charge for Zone C?"]) == 0
+    assert cli.main(["ask", "--naive", "--debug", "What is the freight charge for Zone C?"]) == 0
     out = capsys.readouterr().out
     assert "retrieved chunks" in out and "[shipping.md#1]" in out and "cited 1" in out
     assert cli.main(["ask", "--no-rag", "hello"]) == 0 and "You asked" in capsys.readouterr().out
@@ -179,8 +179,8 @@ def test_chat_rag_uses_raw_message_and_keeps_context_out_of_history(tmp_path, st
     queries, it, out = [], iter(["What is the freight charge for Zone C?", "what about for bulk?", "/quit"]), []
     mb = MockBackend()
     sess = run_chat(S, backend=mb, read=lambda _p: next(it), write=out.append, base=tmp_path,
-                    retriever=lambda q: (queries.append(q), store.search(q, 4))[1], debug=True)
-    assert queries == ["What is the freight charge for Zone C?", "what about for bulk?"]     # no history, no rewriting (the Ch4 weakness)
+                    retriever=lambda q, h: (queries.append(q), store.search(q, 4))[1:] and (store.search(q, 4), q, []), debug=True)
+    assert queries == ["What is the freight charge for Zone C?", "what about for bulk?"]     # this test's callback does no rewriting (the Ch4 behaviour)
     assert all("<context>" not in m["content"] for m in sess.messages)
     assert "<context>" in mb.last_request["system"] and "retrieved chunks" in "".join(out)
 
@@ -190,5 +190,5 @@ def test_rag_path_retries_and_fails_clearly(tmp_path, monkeypatch, capsys):
     assert cli.main(["ingest", "--policies", str(POL)]) == 0
     monkeypatch.setenv("DESK_SIMULATE", "429:99")
     capsys.readouterr()
-    assert cli.main(["ask", "What is the freight charge for Zone C?"]) == 1
+    assert cli.main(["ask", "--naive", "What is the freight charge for Zone C?"]) == 1
     assert "gave up after 3 attempts" in capsys.readouterr().err

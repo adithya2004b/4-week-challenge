@@ -60,3 +60,19 @@ flowchart LR
   K -->|no| W[warning shown]
   K -->|yes| A[answer + footer]
 ```
+
+## Challenge 5: advanced RAG
+```mermaid
+flowchart TD
+  Q[question + chat history] --> RW[query rewrite -> standalone query]
+  RW --> D[dense top 20 - FAISS, hashing embedder]
+  RW --> B[BM25 top 20]
+  D --> F[Reciprocal Rank Fusion k=60 -> top 20]
+  B --> F
+  F --> RR[rerank 20 -> 5 - lexical stand-in for a cross-encoder]
+  RR --> DT[effective-date handling: --as-of filter, newer doc first]
+  DT --> A[answer with citations; NOTE says which document governs]
+  I[desk ingest: structure-aware chunks with context header, tables whole, catalog rows] --> D
+  I --> B
+  G[golden.jsonl 40 Qs] --> E[desk eval-rag: recall@5, MRR, ablation table]
+```
