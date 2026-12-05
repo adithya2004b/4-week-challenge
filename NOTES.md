@@ -128,3 +128,44 @@ Small vs large model on accuracy and cost per email: **NOT RUN** (no key). `--mo
 
 ### Outstanding API-dependent items (BLOCKED until a valid key is configured)
 Real extraction accuracy on the 15 labels; SKU hallucination count; policy-question confidence; small-vs-large comparison; whether the provider's schema mode accepts this schema as written (untested against the live API).
+
+## Challenge 4 — Naive RAG
+**Environment limitations:** (1) no `ANTHROPIC_API_KEY`, so answers come from a lexical *extractive mock* (`mock_rag.py`), not a model; (2) `huggingface.co` returns HTTP 403 through the session proxy,
+so no pretrained embedding model could be downloaded (not circumvented) and Anthropic has no embeddings endpoint. Embeddings are therefore `HashEmbedder`: hashing-trick vectors over words and
+character trigrams. **It is lexical, not semantic** ("money back period" is not close to "refund window"; a unit test pins this). Vector store: FAISS `IndexFlatIP`, persisted as `chunks.jsonl` + `vectors.npy` + `manifest.json` in `.desk/index/`.
+The embedder sits behind an interface (`name`, `dim`, `embed`) so a real model can replace it.
+
+### What was built
+`desk ingest` (fixed-size chunks, 500 tokens / 50 overlap, with 1 token ~ 0.75 words; embeds; idempotent by content hash: unchanged docs skipped, changed docs replaced, removed docs dropped, settings change re-indexes).
+`desk ask` (default now RAG: top 4 chunks, "answer ONLY from CONTEXT, cite [doc#n], else reply exactly `Not in the documents.`"; post-check flags any citation not among the retrieved chunks; `--debug` prints chunks and scores; `--no-rag` keeps the Ch1 behaviour).
+`desk chat --rag [--debug]`: retrieval query = the raw latest message (naive on purpose, no history).
+
+### Acceptance criteria
+| Criterion | Result | Evidence |
+|---|---|---|
+| Policy questions answered with citations pointing at the correct chunk | **PASS for plumbing / BLOCKED for a real model** | citation validator + tests; mock cites a retrieved chunk; a fabricated citation is flagged; real model citation behaviour NOT RUN |
+| Out-of-scope question gets "not in the documents" | **PASS for plumbing / BLOCKED for a real model** | `What is the capital of France?` -> `Not in the documents.` (the mock decides this by lexical overlap; a real model's compliance NOT RUN). The mock also wrongly refused "What is the bulk discount for 300 units?" in chat: mock quality, not a model result |
+| Ingest idempotent | **PASS (real)** | 2nd and 3rd runs: `+0 added ... 13 unchanged`, chunk file bytes and vector array identical, ids unique |
+| Stretch `--debug` | PASS | prints chunk ids, scores, snippets |
+
+Tests: `pytest` -> **92 passed** (22 new). Two Ch1 tests were updated to pass `--no-rag`, because `desk ask` is now retrieval-grounded by default per the Ch4 spec.
+
+### Finding: the policies are too short for 500-token chunks
+All 13 policies are 100-250 words, so each becomes **one chunk** (13 chunks total). Every citation is `#1`, and "retrieval" is really choosing among 13 documents. The spec's chunking weaknesses only appear at smaller sizes (below).
+
+### Break it
+1. **Exact SKU `MS-VLV-0200`:** top scores 0.011-0.027, all irrelevant policies, answer `Not in the documents.` Cause: the catalog is **not in the index** (Ch4 ingests policies only), so no retriever could find it. The classic dense-embedding failure on exact identifiers is therefore *not demonstrated* (and a hashing embedder would match exact tokens anyway). Catalog indexing is the Ch5 stretch.
+2. **Answer lives in a table:** at 500 and 120 tokens the Pumps row stays with its header (`warranty.md#1`). Smaller chunks split them: at **80, 60 and 40 tokens the Pumps row is in `#2`/`#3` and the header in `#1`; the top hit no longer contains the answer.**
+3. **Contradictory policies:** both `returns.md` (2025, 14 days) and `returns-update-2026.md` (2026, 7 days) are retrieved, but the **older one ranks first** (0.514 vs 0.482): nothing in naive retrieval knows about effective dates. Which one a real model would cite is NOT RUN. -> Ch5 metadata filtering.
+4. **Vague follow-up in chat:** query `what about for bulk?` retrieved `bulk-pricing.md` by luck of the word "bulk"; the clearer case: after "Tell me about the returns policy for opened items", the follow-up "and how long does that apply for hazardous ones?" retrieved `hazardous-goods.md` first and lost the returns thread (top hit score 0.289, no returns doc). -> Ch5 query rewriting.
+5. **Retrieval quality as a number:** `scripts/ch04_probe.py`, 12 hand-written questions, hit = right doc + expected phrase in top 4:
+   | chunk size | chunks | recall@4 | MRR |
+   |---|---|---|---|
+   | 500/50 (spec) | 13 | 1.00 | 0.96 |
+   | 120/20 | 22 | 1.00 | 0.88 |
+   | 80/10 | 32 | 1.00 | 0.72 |
+   | 40/5 | 56 | 0.83 | 0.50 |
+   **Honest answer: I do not have a trustworthy number.** 1.00 reflects (a) one chunk per document, (b) 12 questions written by me reusing the documents' own words, which suits a lexical embedder, (c) no hard cases. It is a smoke test, not a measurement. The proper 40-question golden set, with recall@5, MRR and faithfulness, is Challenge 5; its 0.85 target will be reported only from measured values.
+
+### Outstanding API-dependent items (BLOCKED)
+Real answer quality, citation compliance and refusals; behaviour on the contradictory pair; a semantic embedder (real embeddings) and whether results change with it.

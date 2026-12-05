@@ -1,5 +1,5 @@
 # ARCHITECTURE
-Updated every challenge. Current state: seed data + Challenge 1 single-call CLI + Challenge 2 chat + Challenge 3 structured extraction.
+Updated every challenge. Current state: seed data + Challenge 1 single-call CLI + Challenge 2 chat + Challenge 3 structured extraction + Challenge 4 naive RAG.
 
 ```mermaid
 flowchart LR
@@ -47,4 +47,16 @@ flowchart TD
   V -->|invalid after 2 repairs| N[needs_review.jsonl]
   R --> A[desk eval-extract vs 15 labels: field accuracy]
   R --> K[SKU check vs catalog.csv]
+```
+
+## Challenge 4: naive RAG
+```mermaid
+flowchart LR
+  P[data/policies/*.md] -->|desk ingest: fixed 500-token chunks, 50 overlap| C[chunks doc#n]
+  C -->|Embedder: hash-lexical, swappable| V[(FAISS IndexFlatIP + chunks.jsonl + manifest sha256)]
+  Q[question] -->|same embedder| S[top-4 search]
+  V --> S -->|labelled context| M[model: answer ONLY from context, cite doc#n, else 'Not in the documents.']
+  M --> K{citations among retrieved chunks?}
+  K -->|no| W[warning shown]
+  K -->|yes| A[answer + footer]
 ```

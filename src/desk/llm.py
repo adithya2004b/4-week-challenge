@@ -74,6 +74,11 @@ class MockBackend:
             n_in = max(1, (len(kw.get("system", "")) + sum(len(m["content"]) for m in kw["messages"])) // 4)
             return _Obj(content=[_Obj(type="text", text=text)], usage=_Obj(input_tokens=n_in, output_tokens=max(1, len(text) // 4)))
         q = kw["messages"][-1]["content"]
+        if "<context>" in kw.get("system", ""):
+            from .mock_rag import mock_rag_answer
+            text = mock_rag_answer(kw["system"], q)
+            n_in = max(1, (len(kw["system"]) + len(q)) // 4)
+            return _Obj(content=[_Obj(type="text", text=text)], usage=_Obj(input_tokens=n_in, output_tokens=max(1, len(text) // 4)))
         text = f"[MOCK PROVIDER - not a real model answer] You asked: {q}"
         n_in = max(1, (len(kw.get("system", "")) + len(q)) // 4)
         return _Obj(content=[_Obj(type="text", text=text)], usage=_Obj(input_tokens=n_in, output_tokens=max(1, len(text) // 4)))
@@ -88,6 +93,10 @@ class MockBackend:
             self.create(**kw)
         msgs = kw["messages"]
         users = [m["content"] for m in msgs if m["role"] == "user"]
+        if "<context>" in kw.get("system", ""):
+            from .mock_rag import mock_rag_answer
+            text = mock_rag_answer(kw["system"], users[-1])
+            return _MockStream(text, max(1, (len(kw["system"]) + sum(len(m["content"]) for m in msgs)) // 4))
         text = (f"[MOCK PROVIDER - not a real model answer] I can see {len(msgs)} message(s) in this request "
                 f"({len(users)} from you). Your latest message: {users[-1]}")
         n_in = max(1, (len(kw.get("system", "")) + sum(len(m["content"]) for m in msgs)) // 4)

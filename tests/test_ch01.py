@@ -43,7 +43,7 @@ def test_basic_reply_has_usage_and_cost():
 
 def test_footer_present_on_every_call(capsys, monkeypatch):
     monkeypatch.setenv("DESK_PROVIDER", "mock")
-    assert cli.main(["ask", "What do you do?"]) == 0
+    assert cli.main(["ask", "--no-rag", "What do you do?"]) == 0
     out = capsys.readouterr().out
     assert "tokens in" in out and "latency" in out and "est. cost $" in out and "MOCK PROVIDER" in out
 
@@ -76,7 +76,7 @@ def test_cli_forced_429_exits_nonzero_with_message(capsys, monkeypatch):
     monkeypatch.setenv("DESK_PROVIDER", "mock")
     monkeypatch.setenv("DESK_SIMULATE", "429:99")
     monkeypatch.setenv("DESK_BACKOFF_S", "0")
-    assert cli.main(["ask", "hi"]) == 1
+    assert cli.main(["ask", "--no-rag", "hi"]) == 1
     assert "gave up after 3 attempts" in capsys.readouterr().err
 
 

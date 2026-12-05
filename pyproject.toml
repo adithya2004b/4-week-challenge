@@ -9,6 +9,9 @@ description = "Desk: customer-operations agent for Meridian Supply Co. (15-chall
 requires-python = ">=3.11"
 dependencies = [
   "anthropic>=0.40",
+  "pydantic>=2",
+  "numpy>=1.26",
+  "faiss-cpu>=1.8",
 ]
 
 [project.optional-dependencies]

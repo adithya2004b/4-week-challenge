@@ -15,6 +15,16 @@ pytest                               # test suite
 Credentials: copy `.env.example` to `.env`. With no `ANTHROPIC_API_KEY`, set `DESK_PROVIDER=mock` for the
 offline deterministic provider (clearly labelled in output; see NOTES.md for what that does and does not prove).
 
+## Commands (so far)
+```bash
+desk ask --no-rag "question"        # Ch1: one call
+desk chat [--rag --debug]           # Ch2/Ch4: streaming chat, optionally grounded in policies
+desk ingest                         # Ch4: index data/policies (idempotent)
+desk ask [--debug] "question"       # Ch4: answer from policies with citations
+desk extract && desk eval-extract   # Ch3: emails -> OrderRequest JSON, accuracy vs 15 labels
+python scripts/ch04_probe.py        # Ch4: informal retrieval probe
+```
+
 ## Layout
 | Path | Purpose |
 |---|---|

@@ -21,3 +21,9 @@
 | D18 | needs_review counted as wrong on every field in accuracy | Honest: an unusable extraction is a failure |
 | D19 | Extraction labels written by Claude and flagged as such | No human labeller available; disclosed in data/labels/README.md |
 | D20 | Rule-based mock extractor, labelled MOCK everywhere | Lets plumbing be tested offline without implying model quality |
+| D21 | Hashing-trick lexical embedder behind an `Embedder` interface | No downloadable embedding model (HF 403, not circumvented) and no embeddings API; honest labelling everywhere |
+| D22 | FAISS (IndexFlatIP) with files persisted in `.desk/index/` | Simple, local, no server; exact search is fine at this scale |
+| D23 | Ingest idempotency by per-document sha256 + chunk id `doc#n` | No duplicates on re-run; changed docs replaced, removed docs dropped |
+| D24 | `desk ask` is RAG by default; `--no-rag` keeps Ch1 behaviour | Matches the Ch4 spec; Ch1 tests updated to use `--no-rag` |
+| D25 | Keep the Ch4 spec chunk size (500/50) although it yields one chunk per policy | Follow the spec; document the consequence; demonstrate splitting with smaller sizes |
+| D26 | Ch4 probe (12 questions) is labelled informal; golden set is Ch5 | Avoid presenting a saturated, self-written probe as a quality measurement |

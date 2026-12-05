@@ -1,0 +1,12 @@
+{"q": "What is the return window for opened items?", "doc": "returns-update-2026.md", "contains": "7 days"}
+{"q": "How long is the warranty on pumps?", "doc": "warranty.md", "contains": "18 months"}
+{"q": "What is the freight charge for Zone C?", "doc": "shipping.md", "contains": "₹540"}
+{"q": "What discount applies to 300 units of one SKU?", "doc": "bulk-pricing.md", "contains": "250 to 499"}
+{"q": "Who approves a refund of ₹8,000?", "doc": "refunds-and-approvals.md", "contains": "Manager approval"}
+{"q": "Can hazardous goods be returned?", "doc": "hazardous-goods.md", "contains": "not returnable"}
+{"q": "What interest is charged on late invoices?", "doc": "credit-terms.md", "contains": "1.5%"}
+{"q": "Can I cancel an order that has already shipped?", "doc": "order-cancellation.md", "contains": "cannot be cancelled"}
+{"q": "What compensation is owed for a delivery 8 days late?", "doc": "delay-and-compensation.md", "contains": "2% of order value"}
+{"q": "Within how many days must damage be reported?", "doc": "damaged-goods.md", "contains": "5 business days"}
+{"q": "How long are order records retained?", "doc": "privacy-and-data-handling.md", "contains": "7 years"}
+{"q": "At what price is a substitute product charged?", "doc": "product-substitution.md", "contains": "lower of the two"}
