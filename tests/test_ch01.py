@@ -97,10 +97,10 @@ def test_missing_key_message(monkeypatch):
 def test_model_and_temperature_flags_reach_the_request():
     mb = MockBackend()
     r = ask("q", S, backend=mb, model="other-model", temperature=0.0)
-    assert mb.last_request["model"] == "other-model" and mb.last_request["temperature"] == 0.0 and r.model == "other-model"
+    assert mb.last_request["model"] == "other-model" and mb.last_request["extra_body"] == {"temperature": 0.0} and r.model == "other-model"
     mb2 = MockBackend()
     ask("q", S, backend=mb2)
-    assert "temperature" not in mb2.last_request
+    assert "extra_body" not in mb2.last_request
 
 
 def test_every_call_is_stateless_single_message():
@@ -117,3 +117,13 @@ def test_empty_question_rejected():
 
 def test_estimate_cost():
     assert estimate_cost(S, 1_000_000, 1_000_000) == pytest.approx(18.0)
+
+
+def test_request_params_are_valid_for_the_real_sdk_signature():
+    """Regression: the mock accepts any kwargs, the real SDK does not (temperature TypeError)."""
+    import inspect
+    mb = MockBackend()
+    ask("q", S, backend=mb, temperature=0.3)
+    real = anthropic.Anthropic(api_key="x").messages
+    inspect.signature(real.create).bind(**mb.last_request)
+    inspect.signature(real.stream).bind(**mb.last_request)

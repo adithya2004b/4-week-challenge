@@ -74,6 +74,42 @@ class MockBackend:
         return _Obj(content=[_Obj(type="text", text=text)], usage=_Obj(input_tokens=n_in, output_tokens=max(1, len(text) // 4)))
 
 
+    def stream(self, **kw):
+        """Mimics `client.messages.stream(...)`: a context manager with .text_stream and .get_final_message()."""
+        self.calls += 1
+        self.last_request = kw
+        if self.calls <= self.fail_n:
+            self.calls -= 1  # reuse the failure path of create()
+            self.create(**kw)
+        msgs = kw["messages"]
+        users = [m["content"] for m in msgs if m["role"] == "user"]
+        text = (f"[MOCK PROVIDER - not a real model answer] I can see {len(msgs)} message(s) in this request "
+                f"({len(users)} from you). Your latest message: {users[-1]}")
+        n_in = max(1, (len(kw.get("system", "")) + sum(len(m["content"]) for m in msgs)) // 4)
+        return _MockStream(text, n_in)
+
+
+class _MockStream:
+    def __init__(self, text: str, n_in: int) -> None:
+        self.text, self.n_in = text, n_in
+        self.text_stream = self._gen()
+
+    def _gen(self):
+        delay = float(os.environ.get("DESK_MOCK_TOKEN_DELAY", 0))
+        for w in self.text.split(" "):
+            time.sleep(delay)
+            yield w + " "
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+    def get_final_message(self):
+        return _Obj(content=[_Obj(type="text", text=self.text)], usage=_Obj(input_tokens=self.n_in, output_tokens=max(1, len(self.text) // 4)))
+
+
 class _Obj:
     def __init__(self, **kw):
         self.__dict__.update(kw)
@@ -97,7 +133,8 @@ def ask(question: str, settings: Settings, *, backend=None, model: str | None = 
     model = model or settings.model
     params: dict = dict(model=model, max_tokens=1024, system=SYSTEM_PROMPT, messages=[{"role": "user", "content": question}])
     if temperature is not None:
-        params["temperature"] = temperature
+        # anthropic 2.17.0's create()/stream() have no `temperature` keyword (TypeError), so it goes in the body.
+        params["extra_body"] = {"temperature": temperature}
 
     last: Exception | None = None
     for attempt in range(1, settings.max_attempts + 1):
