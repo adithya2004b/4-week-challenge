@@ -21,6 +21,7 @@ def build_parser() -> argparse.ArgumentParser:
     a = sub.add_parser("ask", help="send one question to the model and print the reply")
     a.add_argument("question")
     a.add_argument("--model", help="override DESK_MODEL")
+    a.add_argument("--tools", action="store_true", help="let the model call tools (orders DB, catalog, stock, calculator, policies); one round")
     a.add_argument("--temperature", type=float, help="sampling temperature (0-1)")
     a.add_argument("--no-rag", action="store_true", help="skip retrieval and call the model directly (Challenge 1 behaviour)")
     a.add_argument("--debug", action="store_true", help="print the search query, retrieved chunks and scores")
@@ -142,6 +143,25 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         if settings.provider == "mock":
             print("\nNOTE: results came from the rule-based MOCK extractor, not a model; accuracy is not LLM evidence.")
+        return 0
+    if args.cmd == "ask" and args.tools:
+        from .toolcall import answer_with_tools
+        from .tools import default_registry
+        try:
+            tr = answer_with_tools(args.question, settings, default_registry(), model=args.model)
+        except DeskError as exc:
+            print(f"desk: error: {exc}", file=sys.stderr)
+            return 1
+        for c in tr.calls:
+            print(f"  tool> {c.name}({', '.join(f'{k}={v!r}' for k, v in c.args.items())}) -> {'ok' if c.ok else 'ERROR'} | {c.result_chars} chars | {c.ms:.1f}ms")
+        if tr.calls:
+            print()
+        print(tr.text)
+        if tr.unanswered_tool_requests:
+            print(f"\nWARNING: the model asked for {tr.unanswered_tool_requests} more tool call(s) after the single round; they were not run.")
+        print()
+        print(f"--- tokens in {tr.input_tokens} | out {tr.output_tokens} | latency {tr.latency_s:.2f}s | est. cost ${tr.cost_usd:.6f} | {tr.model}"
+              f"{' | MOCK PROVIDER' if tr.mock else ''} | model calls {tr.model_calls} | tool calls {len(tr.calls)} ---")
         return 0
     try:
         if not args.no_rag:
