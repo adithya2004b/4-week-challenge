@@ -13,7 +13,7 @@ Legend: `[ ]` open, `[x]` done and verified (evidence in NOTES.md / ACTIVITY_LOG
 - [x] **Ch4 Naive RAG** (implemented with a lexical embedder + mock answerer; real-model/semantic-embedding behaviour BLOCKED; see NOTES.md) — `desk ingest` (500-tok chunks/50 overlap, embed, vector DB, idempotent) · `desk ask` top-4, answer only from context, citations `[returns.md#3]`, "not in the documents" · --debug · *Break:* exact SKU, table answer, contradiction, vague follow-up, retrieval quality as a number
 - [x] **Ch5 Advanced RAG** (implemented with lexical stand-ins; recall@5 target PARTIAL, see NOTES.md) — golden set 40 Qs · recall@5, MRR, faithfulness · structure-aware chunks w/ context header · dense top20 + BM25 top20 → RRF top20 → cross-encoder → top5 · query rewriting · effective-date filtering · ablation table · *Done:* recall@5 >= 0.85 **measured**; exact SKU works; newer policy answer says so
 ## Stage 3 — Hands
-- [ ] **Ch6 Tool calling** — get_order, search_catalog, check_stock, calculate (safe eval), search_policies · validated args · structured errors · parallel calls · logged
+- [x] **Ch6 Tool calling** (implemented; model behaviour BLOCKED, mock planner only; see NOTES.md) — get_order, search_catalog, check_stock, calculate (safe eval), search_policies · validated args · structured errors · parallel calls · logged
 - [ ] **Ch7 Agent loop** — loop, max steps / budget / timeout / repeat detector · draft_email → outbox/ (no send) · agentic RAG · trace · Apex task end-to-end · impossible task stops on budget
 - [ ] **Ch8 MCP** — meridian-ops server (tools, resources, prompt) · stdio + Streamable HTTP · auth + read/write scopes · agent as MCP client w/ config · third-party server · zero hard-coded tools
 ## Stage 4 — Last

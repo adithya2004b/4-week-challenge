@@ -31,3 +31,10 @@
 | D28 | Add a 10-question paraphrase set and report it beside the 40-question golden set | Golden set shares vocabulary with the docs (baseline already 0.95); paraphrases expose the lexical ceiling |
 | D29 | Keep structure-aware chunking although it did not raise recall | Spec requires it; enables context headers and whole tables; result disclosed |
 | D30 | Superseding documents are mentioned to the answerer only when effective at `as_of` | Prevents anachronistic guidance (bug fixed in this challenge) |
+| D31 | Tool arguments are Pydantic models; JSON Schemas are generated from them | One source of truth for validation and what the model sees |
+| D32 | Tool failures return `{ok:false,error:{type,message}}` with `is_error:true`; `execute` never raises | Spec: failures are results, never crashes; lets the model recover |
+| D33 | Calculator is AST-only with exponent and magnitude caps (no eval) | Safe evaluator requirement; 20 hostile inputs tested |
+| D34 | Orders DB opened `mode=ro` in Ch6 | Read tools must not be able to change data |
+| D35 | Final call uses `tool_choice: none` | Enforces the single round honestly; exposes (rather than hides) the need for a loop |
+| D36 | `desk ask --tools` is opt-in; default `ask` stays the Ch5 RAG path | Keeps earlier regression tests and behaviour intact |
+| D37 | No list-orders tool in Ch6 | Spec tool list is fixed; the gap is the Break-it finding and is closed in Ch7 |

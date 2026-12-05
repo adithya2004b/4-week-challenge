@@ -76,3 +76,23 @@ flowchart TD
   I --> B
   G[golden.jsonl 40 Qs] --> E[desk eval-rag: recall@5, MRR, ablation table]
 ```
+
+## Challenge 6: tool calling (one round)
+```mermaid
+sequenceDiagram
+  participant U as desk ask --tools
+  participant M as Model
+  participant R as ToolRegistry
+  participant D as orders.db (read-only) / catalog.csv / Ch5 retriever
+  U->>M: question + tool schemas
+  M-->>U: tool_use x N (maybe parallel)
+  loop every requested call
+    U->>R: execute(name, args)
+    R->>R: validate args (Pydantic), log
+    R->>D: read
+    R-->>U: ok data or structured error
+  end
+  U->>M: tool_result x N (same order, is_error on failures), tool_choice=none
+  M-->>U: final answer
+  Note over U,M: exactly one round: dependent multi-step tasks cannot complete
+```

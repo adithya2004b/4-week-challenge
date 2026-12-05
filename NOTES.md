@@ -219,3 +219,45 @@ Tests: `pytest` -> **123 passed**.
 
 ### Outstanding API/model-dependent items (BLOCKED)
 Semantic embeddings and a real cross-encoder (huggingface.co 403); LLM query rewriting; LLM-judged faithfulness and manual spot check; the recall@5 target on a real pipeline; model answers for every Break-it prompt.
+
+## Challenge 6 — Tool calling
+**Environment limitation:** no `ANTHROPIC_API_KEY`. The "model" in every run below is `mock_tools.py`, a **rule-based planner, not an LLM**. It proves the plumbing (schemas, validation,
+execution, result format, parallel calls, error paths) and says nothing about whether a real model picks the right tool, formats arguments well, or phrases answers well.
+
+### What was built
+`desk ask --tools "..."` runs ONE round: request -> model emits tool call(s) -> Desk validates and executes **all** of them -> results returned -> model answers (final call uses `tool_choice: none`).
+Tools (Pydantic argument models generate the JSON Schemas; descriptions are written as teammate docs, 4,080 chars of definitions ~ 1,020 tokens per request):
+`get_order` (orders.db, opened **read-only**), `search_catalog` (query + category / max price / in-stock filters), `check_stock`, `calculate` (AST-only evaluator), `search_policies` (wraps the Ch5 retriever, honours `as_of`, returns citation ids and supersession notes).
+Failures never crash: unknown tool, malformed/extra arguments, unknown order or SKU, bad expression and tool bugs all come back as `{"ok": false, "error": {type, message}}` with `is_error: true` on the tool result. Every call is appended to `.desk/tool_calls.jsonl` (tool, args, ok, ms, size, error type).
+
+### Acceptance criteria
+| Criterion | Result | Evidence |
+|---|---|---|
+| Order status comes from the database | **PASS** | `get_order MS-10422` -> shipped / BlueDart / 3 days late; test mutates the DB and sees the change on the next call (not cached) |
+| Discount maths correct because it went through the calculator | **PASS (plumbing)** / model behaviour NOT RUN | `calculate("340 * 1875 * 12 / 100")` -> 76500 = hand check; the tool description tells the model to always use it, but whether a real model obeys is unmeasured |
+| Unknown order ID gives a graceful answer | **PASS (plumbing)** | `MS-99999` -> structured `not_found`, returned as an error result, answer produced; the real model's wording NOT RUN |
+| Two tools requested at once | PASS | test: both calls executed, both `tool_result`s returned in order in one user message; CLI run with 2 orders + 1 SKU = 3 calls, 2 model calls |
+| Safe evaluator | PASS | 11 correct expressions; 20 hostile ones rejected as structured errors (`__import__`, attribute access, names, calls, lambda, comprehension, strings, comparisons, `2**1000`, `9**9**9`, `1/0`, empty, `1e999*1e999`) |
+| Every call logged | PASS | log rows for success and failures |
+
+Tests: `pytest` -> **175 passed** (52 new).
+
+### Break it
+*"For every Apex Industries order delayed more than 5 days, check whether the items are back in stock and draft an apology quoting the right policy clause."*
+Observed (mock, so only the structural facts count): one round, one tool call (`search_policies`), no stock check, no draft. Structural findings that hold for ANY model:
+1. **No tool can list orders by customer.** `get_order` needs an exact id. Apex has 32 orders in the database; nothing in the tool surface can find them. A real implementation must add a tool (Ch7) or someone hard-codes SQL, which is the temptation the spec describes.
+2. **The task is a dependent chain**: find orders -> keep the ones over 5 days late -> check stock for each line's SKU -> pick the policy clause -> write the email. Each step needs the previous result, and Challenge 6 makes exactly one round, then forces words (`tool_choice: none`). Anything after round 1 is not run; if the model asks, Desk reports `unanswered_tool_requests` instead of silently dropping it.
+3. Writing the email is not even a tool yet (Ch7 adds `draft_email`).
+I felt the pull to hard-code the sequence (SQL for Apex ids, loop of get_order, loop of check_stock): that is the planner-is-you problem Challenge 7 removes.
+
+### Stretch
+Deliberately worsening one tool description to watch selection degrade: **NOT RUN** (needs a real model). The hook exists: `ToolRegistry(ctx, descriptions={"check_stock": "gets stuff"})`.
+
+### Findings
+- Tool definitions cost ~1k tokens on every request, and the whole request was ~2.6k input tokens before any conversation; this is the context-budget problem Challenge 9 addresses.
+- Structured errors that include the expected schema (`invalid_arguments`) give a model what it needs to retry correctly.
+- `days_late` is computed against a fixed "today" (2026-12-04, override `DESK_TODAY`) so results are reproducible.
+- The Ch6 tools are read-only by construction (DB opened `mode=ro`); the first write tool arrives in Ch7 (`draft_email`, still no sending).
+
+### Outstanding API-dependent items (BLOCKED)
+Real tool selection and argument quality; whether the model always routes arithmetic through `calculate`; wording of answers to errors and not-found; the bad-description stretch; every earlier BLOCKED item.
