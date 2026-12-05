@@ -169,3 +169,53 @@ All 13 policies are 100-250 words, so each becomes **one chunk** (13 chunks tota
 
 ### Outstanding API-dependent items (BLOCKED)
 Real answer quality, citation compliance and refusals; behaviour on the contradictory pair; a semantic embedder (real embeddings) and whether results change with it.
+
+## Challenge 5 — Advanced RAG, measured
+**Environment limitation (important):** `huggingface.co` is blocked (HTTP 403) in this sandbox and there is no API key, so the three components the spec names could not be real:
+embeddings are a **hashing (lexical) embedder, not semantic**; the reranker is a **lexical pairwise scorer, not a cross-encoder**; the query rewriter is a **heuristic mock, not an LLM**.
+Every number below is labelled with that. The pipeline, interfaces and metrics are real and swappable; the quality claims the spec cares about are not established.
+
+### Pipeline (as built)
+question -> [query rewrite] -> dense top 20 + BM25 top 20 -> Reciprocal Rank Fusion (k=60, top 20) -> rerank -> effective-date handling -> final top 5.
+Structure-aware chunking: split on headings, tables kept whole, each chunk prefixed with a context header `[title | section | effective date | supersedes]`. Catalog rows are indexed too (stretch).
+Effective-date handling: documents not yet effective at `--as-of` are excluded; a superseding document ranks ahead of the one it supersedes; the answerer is told which document governs and must say so.
+
+### Measurements (`desk eval-rag`, actual output)
+Golden set `data/eval/golden.jsonl`: 40 questions mapped to expected chunks (written by Claude, reusing the documents' vocabulary; categories contradiction/policy/table/sku/product/follow-up).
+
+| step | recall@5 | MRR |
+|---|---|---|
+| 0 baseline: fixed chunks, dense only (Ch4) | 0.950 | 0.863 |
+| 1 + structure-aware chunking | 0.950 | 0.858 |
+| 2 + BM25 hybrid (RRF) | 0.950 | 0.863 |
+| 3 + rerank (20 -> 5) | 1.000 | 0.887 |
+| 4 + query rewriting | 1.000 | 0.912 |
+| 5 + effective-date filtering | 1.000 | 0.950 |
+
+Honest reading:
+- The recall@5 >= 0.85 target is **numerically exceeded (1.000) but NOT established in the sense the spec means.** The baseline is already 0.950, which tells us the golden set is easy for a lexical embedder: its questions share words with the documents.
+- Paraphrase check (`data/eval/golden_paraphrase.jsonl`, 10 reworded questions with no shared key words): **recall@5 0.60 / MRR 0.39** at the final step (baseline 0.60, and structure/hybrid/rerank steps did not help: 0.40-0.50). Lexical components cannot bridge synonyms; this is what a semantic embedder and cross-encoder are for, and they were unavailable.
+- The steps that moved the number on the golden set were the reranker (table questions 0.80 -> 1.00) and date/rewriting (MRR 0.887 -> 0.950). Structure-aware chunking did not improve recall here (0.950 -> 0.950, MRR slightly lower), so by the spec's own rule ("keep only what moves the number") it is retained only because the spec requires it and it enables context headers/tables; this is recorded rather than hidden.
+- Faithfulness: a lexical proxy exists (`faithfulness_proxy`) and an LLM-judge function exists (`judge_faithfulness_llm`). With the extractive MOCK answerer the proxy is trivially high and means nothing; the LLM judge and the manual spot check are **NOT RUN (no key)**.
+
+### Acceptance criteria
+| Criterion | Result |
+|---|---|
+| Ablation table exists | PASS (above) |
+| recall@5 >= 0.85 on the golden set | PARTIAL: measured 1.000 with stand-in components; paraphrase set 0.60; not evidence for the real pipeline |
+| Exact SKU lookup works | PASS: `desk ask "Tell me about MS-VLV-0200"` retrieves `catalog.csv#MS-VLV-0200` at rank 1 (score 15.05) |
+| Contradictory-policy question answered from the newer doc and says so | PASS for retrieval and prompt rules (cites `returns-update-2026.md#2`, note "supersedes returns.md"); the sentence the model would write is NOT RUN. `--as-of 2026-01-01` correctly cites `returns.md#2` instead |
+
+Tests: `pytest` -> **123 passed**.
+
+### Defects found and fixed during this challenge
+- `superseded_note` ignored `--as-of`, so asking "as of 2026-01-01" still told the answerer `returns.md` was superseded by a document not yet in force. Fixed (note only mentions a superseding document effective by `as_of`); regression test added (`test_superseded_note_respects_as_of`). Found by a failing test.
+- `rank-bm25` was imported but missing from `requirements.txt` / `pyproject.toml`; added.
+
+### Break it (retrieval observed; model answers NOT RUN)
+1. *"Where is order MS-10422 right now?"* Retrieval returns `order-cancellation.md`, `delay-and-compensation.md` and other policy chunks. There is no order data in the index, so no document can answer it; a model must either refuse or invent. This is the Challenge 6 motivation.
+2. *"What is a 12% bulk discount on 340 units at ₹1,875 each?"* Retrieval correctly returns the tier table (`bulk-pricing.md#1`). Hand check: gross ₹637,500, 12% = **₹76,500**, net **₹561,000** (340 units is in the 250-499 tier = 12%, so the premise is consistent with the policy). Whether a model computes this correctly without a calculator is NOT RUN; Challenge 6 adds the calculator regardless.
+3. *"Cancel that order."* Retrieval returns the cancellation policy but "that order" has no referent without history, and nothing can perform a cancellation. RAG is read-only.
+
+### Outstanding API/model-dependent items (BLOCKED)
+Semantic embeddings and a real cross-encoder (huggingface.co 403); LLM query rewriting; LLM-judged faithfulness and manual spot check; the recall@5 target on a real pipeline; model answers for every Break-it prompt.

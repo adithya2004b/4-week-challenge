@@ -3,6 +3,7 @@ anthropic==2.17.0
 pydantic==2.14.4
 numpy==2.5.5
 faiss-cpu==1.16.1
+rank-bm25==0.2.2
 pytest==9.2.0
 # httpx2 is the HTTP layer the anthropic SDK pulls in (not plain httpx); Desk imports it only for simulated failures.
 httpx2==2.18.0

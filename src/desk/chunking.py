@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 WORDS_PER_TOKEN = 0.75   # rule of thumb: 1 token ~ 0.75 English words
 SPAN = re.compile(r"\S+")
@@ -14,6 +14,7 @@ class Chunk:
     doc: str
     n: int
     text: str
+    meta: dict = field(default_factory=dict, compare=False)   # Ch5: title, section, effective_date, supersedes, kind
 
 
 def chunk_text(doc: str, text: str, chunk_tokens: int = 500, overlap_tokens: int = 50) -> list[Chunk]:

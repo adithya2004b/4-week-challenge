@@ -27,3 +27,7 @@
 | D24 | `desk ask` is RAG by default; `--no-rag` keeps Ch1 behaviour | Matches the Ch4 spec; Ch1 tests updated to use `--no-rag` |
 | D25 | Keep the Ch4 spec chunk size (500/50) although it yields one chunk per policy | Follow the spec; document the consequence; demonstrate splitting with smaller sizes |
 | D26 | Ch4 probe (12 questions) is labelled informal; golden set is Ch5 | Avoid presenting a saturated, self-written probe as a quality measurement |
+| D27 | Keep a lexical reranker/embedder/rewriter behind the real interfaces and label every number | huggingface.co 403 + no API key; swappable later without code changes |
+| D28 | Add a 10-question paraphrase set and report it beside the 40-question golden set | Golden set shares vocabulary with the docs (baseline already 0.95); paraphrases expose the lexical ceiling |
+| D29 | Keep structure-aware chunking although it did not raise recall | Spec requires it; enables context headers and whole tables; result disclosed |
+| D30 | Superseding documents are mentioned to the answerer only when effective at `as_of` | Prevents anachronistic guidance (bug fixed in this challenge) |

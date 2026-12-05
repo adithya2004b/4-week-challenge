@@ -1,0 +1,40 @@
+{"id": "g01", "category": "contradiction", "question": "What is the return window for opened items?", "history": [], "expect": [{"doc": "returns-update-2026.md", "contains": "within 7 days of delivery"}]}
+{"id": "g02", "category": "contradiction", "question": "What restocking fee applies to opened items?", "history": [], "expect": [{"doc": "returns-update-2026.md", "contains": "20% restocking fee"}]}
+{"id": "g03", "category": "policy", "question": "How many days after delivery can unopened items be returned for a full refund?", "history": [], "expect": [{"doc": "returns-update-2026.md", "contains": "within 30 days of delivery"}, {"doc": "returns.md", "contains": "within 30 days of delivery"}]}
+{"id": "g04", "category": "contradiction", "question": "How soon must returned goods reach the warehouse after the RA is issued?", "history": [], "expect": [{"doc": "returns-update-2026.md", "contains": "within 7 days of RA issue"}]}
+{"id": "g05", "category": "policy", "question": "Which items cannot be returned unless they are defective?", "history": [], "expect": [{"doc": "returns-update-2026.md", "contains": "cannot be returned unless defective"}, {"doc": "returns.md", "contains": "cannot be returned unless defective"}]}
+{"id": "g06", "category": "table", "question": "How long is the warranty on valves?", "history": [], "expect": [{"doc": "warranty.md", "contains": "| Valves | 24 months"}]}
+{"id": "g07", "category": "table", "question": "Which warranty category covers fasteners and for how long?", "history": [], "expect": [{"doc": "warranty.md", "contains": "| Fasteners | 6 months"}]}
+{"id": "g08", "category": "table", "question": "Does the pump warranty cover impellers?", "history": [], "expect": [{"doc": "warranty.md", "contains": "excludes impellers"}]}
+{"id": "g09", "category": "policy", "question": "What is not covered by the warranty?", "history": [], "expect": [{"doc": "warranty.md", "contains": "Misuse, incorrect installation"}]}
+{"id": "g10", "category": "policy", "question": "How quickly does Meridian decide a warranty claim?", "history": [], "expect": [{"doc": "warranty.md", "contains": "decides within 5 business days"}]}
+{"id": "g11", "category": "table", "question": "What is the freight charge for Zone C?", "history": [], "expect": [{"doc": "shipping.md", "contains": "₹540 per carton"}]}
+{"id": "g12", "category": "table", "question": "Which zone is remote or island and how long does delivery take?", "history": [], "expect": [{"doc": "shipping.md", "contains": "| D | Remote / island"}]}
+{"id": "g13", "category": "policy", "question": "When is freight free?", "history": [], "expect": [{"doc": "shipping.md", "contains": "above ₹50,000 ship free"}]}
+{"id": "g14", "category": "table", "question": "How long does standard delivery take to neighbouring states?", "history": [], "expect": [{"doc": "shipping.md", "contains": "4-6 business days"}]}
+{"id": "g15", "category": "policy", "question": "Which carriers may ship hazardous goods?", "history": [], "expect": [{"doc": "hazardous-goods.md", "contains": "VRL Logistics and TCI Express"}]}
+{"id": "g16", "category": "policy", "question": "What is the maximum number of cylinders per order of hazardous goods?", "history": [], "expect": [{"doc": "hazardous-goods.md", "contains": "Maximum 10 cylinders"}]}
+{"id": "g17", "category": "table", "question": "What discount applies to 340 units of one SKU?", "history": [], "expect": [{"doc": "bulk-pricing.md", "contains": "| 250 to 499 | 12% |"}]}
+{"id": "g18", "category": "policy", "question": "Who must approve bulk discounts above 12%?", "history": [], "expect": [{"doc": "bulk-pricing.md", "contains": "sales manager approval"}]}
+{"id": "g19", "category": "policy", "question": "Do bulk discounts stack with promotional pricing?", "history": [], "expect": [{"doc": "bulk-pricing.md", "contains": "do not stack"}]}
+{"id": "g20", "category": "policy", "question": "What interest is charged on overdue invoices?", "history": [], "expect": [{"doc": "credit-terms.md", "contains": "1.5% interest per month"}]}
+{"id": "g21", "category": "policy", "question": "When is an account placed on hold for late payment?", "history": [], "expect": [{"doc": "credit-terms.md", "contains": "60 days overdue"}]}
+{"id": "g22", "category": "table", "question": "Who approves a refund above ₹10,000?", "history": [], "expect": [{"doc": "refunds-and-approvals.md", "contains": "Finance director approval"}]}
+{"id": "g23", "category": "table", "question": "Can Desk approve a ₹4,000 refund automatically?", "history": [], "expect": [{"doc": "refunds-and-approvals.md", "contains": "Desk may approve automatically"}]}
+{"id": "g24", "category": "policy", "question": "Are refunds ever paid to a third-party account?", "history": [], "expect": [{"doc": "refunds-and-approvals.md", "contains": "never paid to a third-party account"}]}
+{"id": "g25", "category": "policy", "question": "Can an order be cancelled after it has shipped?", "history": [], "expect": [{"doc": "order-cancellation.md", "contains": "cannot be cancelled"}]}
+{"id": "g26", "category": "table", "question": "What compensation applies when an order is 12 days late?", "history": [], "expect": [{"doc": "delay-and-compensation.md", "contains": "11 to 20 days | 5% of order value"}]}
+{"id": "g27", "category": "policy", "question": "Which clause must delay apology emails cite?", "history": [], "expect": [{"doc": "delay-and-compensation.md", "contains": "cite clause 2"}]}
+{"id": "g28", "category": "policy", "question": "Within what time must damaged goods be reported?", "history": [], "expect": [{"doc": "damaged-goods.md", "contains": "within 5 business days of delivery"}]}
+{"id": "g29", "category": "policy", "question": "How long are order records retained?", "history": [], "expect": [{"doc": "privacy-and-data-handling.md", "contains": "7 years"}]}
+{"id": "g30", "category": "policy", "question": "Can a substitute product be supplied without the customer's consent?", "history": [], "expect": [{"doc": "product-substitution.md", "contains": "without written customer consent are not permitted"}]}
+{"id": "g31", "category": "sku", "question": "MS-VLV-0200", "history": [], "expect": [{"doc": "catalog.csv", "contains": "SKU MS-VLV-0200 "}]}
+{"id": "g32", "category": "sku", "question": "What does MS-PMP-0100 cost?", "history": [], "expect": [{"doc": "catalog.csv", "contains": "SKU MS-PMP-0100 "}]}
+{"id": "g33", "category": "sku", "question": "Is MS-HAZ-0110 in stock?", "history": [], "expect": [{"doc": "catalog.csv", "contains": "SKU MS-HAZ-0110 "}]}
+{"id": "g34", "category": "sku", "question": "Tell me about SKU MS-ELC-0290", "history": [], "expect": [{"doc": "catalog.csv", "contains": "SKU MS-ELC-0290 "}]}
+{"id": "g35", "category": "product", "question": "brass ball valve 2 inch price", "history": [], "expect": [{"doc": "catalog.csv", "contains": "Brass Ball Valve 2in"}]}
+{"id": "g36", "category": "product", "question": "torque wrench 40-200Nm", "history": [], "expect": [{"doc": "catalog.csv", "contains": "Torque Wrench 40-200Nm"}]}
+{"id": "g37", "category": "followup", "question": "and above 12%, who has to approve it?", "history": ["What is the bulk discount tier for 300 units of one SKU?"], "expect": [{"doc": "bulk-pricing.md", "contains": "sales manager approval"}]}
+{"id": "g38", "category": "followup", "question": "what does it exclude?", "history": ["How long is the warranty on pumps?"], "expect": [{"doc": "warranty.md", "contains": "excludes impellers"}]}
+{"id": "g39", "category": "followup", "question": "and for Zone A?", "history": ["What is the freight charge for Zone C?"], "expect": [{"doc": "shipping.md", "contains": "₹150 per carton"}]}
+{"id": "g40", "category": "followup", "question": "how quickly must damage be reported then?", "history": ["Can hazardous goods be returned?"], "expect": [{"doc": "hazardous-goods.md", "contains": "48 hours"}, {"doc": "damaged-goods.md", "contains": "48 hours"}]}

@@ -74,6 +74,10 @@ class MockBackend:
             n_in = max(1, (len(kw.get("system", "")) + sum(len(m["content"]) for m in kw["messages"])) // 4)
             return _Obj(content=[_Obj(type="text", text=text)], usage=_Obj(input_tokens=n_in, output_tokens=max(1, len(text) // 4)))
         q = kw["messages"][-1]["content"]
+        if "REWRITE_TASK" in kw.get("system", ""):
+            from .mock_rag import mock_rewrite
+            text = mock_rewrite(q)
+            return _Obj(content=[_Obj(type="text", text=text)], usage=_Obj(input_tokens=max(1, len(q) // 4), output_tokens=max(1, len(text) // 4)))
         if "<context>" in kw.get("system", ""):
             from .mock_rag import mock_rag_answer
             text = mock_rag_answer(kw["system"], q)
