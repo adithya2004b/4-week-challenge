@@ -89,3 +89,42 @@ Tests: `pytest` → **36 passed** (15 Ch1 incl. new regression, 21 Ch2).
 
 ### Outstanding API-dependent items (BLOCKED until a valid key is configured)
 - Real follow-up comprehension; real streaming latency; five-email extraction x3 runs; turn-2 recall at realistic lengths; all Challenge 1 items listed above.
+
+## Challenge 3 — Structured outputs
+**Environment limitation:** no `ANTHROPIC_API_KEY`. Extraction was run only through `desk/mock_extract.py`, a **regex heuristic, not a model**. It exercises the schema, repair loop,
+batch, review pile and evaluator; its accuracy numbers are NOT evidence about any LLM and are not presented as such.
+
+### Design
+- `OrderRequest` (Pydantic): customer, `intent` (order|status|complaint|return|other), `secondary_intents`, `order_ids`, `line_items` (sku|description, quantity, unit, `for_intent`), `requested_date`, `urgency`, `confidence`.
+- **Multi-intent rule (explicit and validated):** `intent` is the primary request; every other distinct intent goes in `secondary_intents` (no repeat, no duplicates); each line item states which intent it serves via `for_intent`, which must be the primary or a secondary one. Primary `order` requires at least one `order` line.
+- Provider structured-output mode: `output_config={"format": {"type": "json_schema", "schema": ...}}` (the SDK 2.17.0 shape, confirmed from its types). The provider schema is a reduced copy (refs inlined, closed objects, value constraints removed); the full constraints are enforced by Pydantic after the call, which is what the repair loop depends on.
+- Repair: on any parse/validation failure the raw output and the validation errors are sent back; max 2 repairs (3 calls). Still invalid → `needs_review.jsonl`. Provider outages are recorded per email as needs_review, never crash the batch.
+- 15 hand labels in `data/labels/extraction_labels.jsonl` (labelled by Claude reading the emails, **not an independent human**; see `data/labels/README.md`).
+
+### Acceptance criteria
+| Criterion | Result | Evidence |
+|---|---|---|
+| 100% of outputs parse and validate, or land in needs_review | **PASS** (plumbing) | plain run: 17 valid + 13 needs_review = 30/30; every record is one or the other; failure injection `invalid-first`: 17 valid after 1 repair, 13 review; `always`: 0 valid, 30 review (3 calls each); provider outage test records needs_review |
+| Accuracy report runs with one command | **PASS** | `desk eval-extract` (field-level table, SKU check, needs_review counted as wrong) |
+| Multi-intent handled in an explicitly defined way | **PASS** (schema + tests) | rules above; email-29 (mock) came out `status` + secondary `[order, complaint]`; 15 schema-rule tests |
+| Real-model accuracy | **BLOCKED** (no key) | NOT RUN |
+
+Mock-extractor accuracy (shown only to prove the report works): 30% of 105 labelled fields, because 10 of the 15 labelled emails are description-only orders it cannot parse and the validator correctly sends them to review.
+
+Tests: `pytest` → **70 passed** (34 new).
+
+### Break it
+1. *Product described in words → check SKUs against catalog.csv, count nonexistent:* checker implemented and tested (`desk eval-extract` prints "SKUs filled in: N | not in catalog.csv: M"). The mock only copies SKUs that are literally in the email (13 filled, 0 missing), so it says nothing about model hallucination. **Real count NOT RUN.** The prompt forbids guessing SKUs; whether a model obeys is exactly what this experiment measures.
+2. *Policy question in chat → note confidence and sourcing:* **NOT RUN** (needs a real model).
+
+### Stretch
+Small vs large model on accuracy and cost per email: **NOT RUN** (no key). `--model` is wired into `desk extract`.
+
+### Findings
+- Schema constraints that provider schema modes cannot express (patterns, ranges, cross-field rules) must be checked in code; the repair loop is only meaningful because Pydantic is stricter than the provider schema.
+- A validator rule ("order needs an order line") turned a missing extraction into an explicit `needs_review` instead of a silently empty order. That is the intended safety net.
+- Treating needs_review as wrong on all fields makes accuracy honest but harsh; the report also prints valid/needs_review counts so both views are visible.
+- `results.jsonl` / `needs_review.jsonl` are git-ignored generated output.
+
+### Outstanding API-dependent items (BLOCKED until a valid key is configured)
+Real extraction accuracy on the 15 labels; SKU hallucination count; policy-question confidence; small-vs-large comparison; whether the provider's schema mode accepts this schema as written (untested against the live API).

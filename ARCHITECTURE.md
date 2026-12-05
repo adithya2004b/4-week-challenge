@@ -1,5 +1,5 @@
 # ARCHITECTURE
-Updated every challenge. Current state: seed data + Challenge 1 single-call CLI + Challenge 2 chat.
+Updated every challenge. Current state: seed data + Challenge 1 single-call CLI + Challenge 2 chat + Challenge 3 structured extraction.
 
 ```mermaid
 flowchart LR
@@ -34,4 +34,17 @@ flowchart TD
   T -->|text chunks| O[terminal]
   T -->|usage| M[per-turn + running totals]
   T -->|assistant text| H
+```
+
+## Challenge 3: structured outputs
+```mermaid
+flowchart TD
+  E[emails/*.txt] --> X[extract_email]
+  X -->|system rules + email, output_config json_schema| API[(Model / mock extractor)]
+  API --> V{parse JSON + Pydantic OrderRequest}
+  V -->|valid| R[results.jsonl status=valid]
+  V -->|invalid, repairs < 2| F[append raw output + validation errors] --> X
+  V -->|invalid after 2 repairs| N[needs_review.jsonl]
+  R --> A[desk eval-extract vs 15 labels: field accuracy]
+  R --> K[SKU check vs catalog.csv]
 ```

@@ -68,6 +68,11 @@ class MockBackend:
             if self.kind == "timeout":
                 raise anthropic.APITimeoutError(request=req)
             raise anthropic.APIConnectionError(message="simulated network failure", request=req)
+        if "output_config" in kw:  # structured-output request: answer with the rule-based mock extractor
+            from .mock_extract import mock_response
+            text = mock_response(kw)
+            n_in = max(1, (len(kw.get("system", "")) + sum(len(m["content"]) for m in kw["messages"])) // 4)
+            return _Obj(content=[_Obj(type="text", text=text)], usage=_Obj(input_tokens=n_in, output_tokens=max(1, len(text) // 4)))
         q = kw["messages"][-1]["content"]
         text = f"[MOCK PROVIDER - not a real model answer] You asked: {q}"
         n_in = max(1, (len(kw.get("system", "")) + len(q)) // 4)
@@ -125,6 +130,29 @@ def make_backend(settings: Settings):
     return client.messages
 
 
+def create_with_retry(backend, params: dict, settings: Settings, sleep: Callable[[float], None] = time.sleep):
+    """One model call with the shared retry policy. Returns (response, attempts, latency_of_successful_call)."""
+    last: Exception | None = None
+    for attempt in range(1, settings.max_attempts + 1):
+        t0 = time.perf_counter()
+        try:
+            resp = backend.create(**params)
+        except RETRYABLE as exc:
+            last = exc
+            if attempt < settings.max_attempts:
+                sleep(settings.base_backoff_s * (2 ** (attempt - 1)))  # 1s, 2s, ...
+                continue
+            break
+        except anthropic.AuthenticationError as exc:
+            raise DeskError("Authentication failed: check ANTHROPIC_API_KEY.") from exc
+        except anthropic.APIStatusError as exc:
+            raise DeskError(f"The API rejected the request (HTTP {exc.status_code}): {exc.message}") from exc
+        return resp, attempt, time.perf_counter() - t0
+    kind = {anthropic.RateLimitError: "was rate limited (HTTP 429)", anthropic.APITimeoutError: "timed out",
+            anthropic.APIConnectionError: "was unreachable (network error)"}.get(type(last), f"failed ({type(last).__name__})")
+    raise DeskError(f"The model service {kind}; gave up after {settings.max_attempts} attempts.")
+
+
 def ask(question: str, settings: Settings, *, backend=None, model: str | None = None, temperature: float | None = None,
         sleep: Callable[[float], None] = time.sleep) -> Reply:
     if not question.strip():
@@ -135,28 +163,8 @@ def ask(question: str, settings: Settings, *, backend=None, model: str | None = 
     if temperature is not None:
         # anthropic 2.17.0's create()/stream() have no `temperature` keyword (TypeError), so it goes in the body.
         params["extra_body"] = {"temperature": temperature}
-
-    last: Exception | None = None
-    for attempt in range(1, settings.max_attempts + 1):
-        t0 = time.perf_counter()
-        try:
-            resp = backend.create(**params)
-        except RETRYABLE as exc:
-            last = exc
-            if attempt < settings.max_attempts:
-                delay = settings.base_backoff_s * (2 ** (attempt - 1))  # 1s, 2s, ...
-                sleep(delay)
-                continue
-            break
-        except anthropic.AuthenticationError as exc:
-            raise DeskError("Authentication failed: check ANTHROPIC_API_KEY.") from exc
-        except anthropic.APIStatusError as exc:
-            raise DeskError(f"The API rejected the request (HTTP {exc.status_code}): {exc.message}") from exc
-        latency = time.perf_counter() - t0
-        text = "".join(b.text for b in resp.content if getattr(b, "type", "") == "text")
-        u = resp.usage
-        return Reply(text, u.input_tokens, u.output_tokens, latency, attempt, model,
-                     estimate_cost(settings, u.input_tokens, u.output_tokens), mock=settings.provider == "mock")
-    kind = {anthropic.RateLimitError: "was rate limited (HTTP 429)", anthropic.APITimeoutError: "timed out",
-            anthropic.APIConnectionError: "was unreachable (network error)"}.get(type(last), f"failed ({type(last).__name__})")
-    raise DeskError(f"The model service {kind}; gave up after {settings.max_attempts} attempts.")
+    resp, attempts, latency = create_with_retry(backend, params, settings, sleep)
+    text = "".join(b.text for b in resp.content if getattr(b, "type", "") == "text")
+    u = resp.usage
+    return Reply(text, u.input_tokens, u.output_tokens, latency, attempts, model,
+                 estimate_cost(settings, u.input_tokens, u.output_tokens), mock=settings.provider == "mock")

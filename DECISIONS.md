@@ -16,3 +16,8 @@
 | D13 | Chat history window uses a ~4 chars/token estimate and drops user+assistant pairs | No tokenizer offline; keeps role alternation valid |
 | D14 | Streaming retries only before the first token | Avoids duplicated text after partial output |
 | D15 | `temperature` sent via `extra_body` | SDK 2.17.0 has no such keyword |
+| D16 | Multi-intent = primary `intent` + `secondary_intents` + per-line `for_intent` | Lets code route each line to the right workflow; fully validatable |
+| D17 | Provider schema reduced; Pydantic enforces the full rules | Provider modes support a JSON Schema subset; repair loop needs the stricter check |
+| D18 | needs_review counted as wrong on every field in accuracy | Honest: an unusable extraction is a failure |
+| D19 | Extraction labels written by Claude and flagged as such | No human labeller available; disclosed in data/labels/README.md |
+| D20 | Rule-based mock extractor, labelled MOCK everywhere | Lets plumbing be tested offline without implying model quality |
