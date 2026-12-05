@@ -43,3 +43,12 @@ comparison is NOT RUN (mock output is deterministic and would prove nothing).
 - Desk sets `max_retries=0` on the SDK so its own capped retry policy is the only one (otherwise SDK retries multiply with ours).
 - Cost is an estimate from assumed prices ($3/$15 per Mtok), overridable via `DESK_PRICE_IN/OUT`; not a billing figure.
 - Initial error text read "was timed out"; fixed during verification.
+
+### Challenge 1 — outstanding API-dependent items (all BLOCKED until a valid `ANTHROPIC_API_KEY` is configured)
+- [ ] Sensible answer to a general question (real model)
+- [ ] "My name is Ravi" → "What is my name?" — model's actual reply
+- [ ] Real latency on a long question (blank-terminal wait)
+- [ ] "What is Meridian's return window for opened items?" — what the model invents vs. policy (7 days / 20% from 2026-06-01)
+- [ ] Stretch: 5 runs at temperature 0 and 1, compared
+- [ ] Real cost footer check against actual usage
+No mock result is used as evidence for any of these.
