@@ -1,5 +1,5 @@
 # ARCHITECTURE
-Updated every challenge. Current state: seed data + Challenge 1 single-call CLI.
+Updated every challenge. Current state: seed data + Challenge 1 single-call CLI + Challenge 2 chat.
 
 ```mermaid
 flowchart LR
@@ -20,4 +20,18 @@ flowchart LR
   B -->|DESK_PROVIDER=mock| M[MockBackend]
   API -. 429/timeout/conn/5xx .-> R[retry 1s,2s, max 3 attempts] --> L
   L --> F[answer + footer: tokens, latency, est. cost]
+```
+
+## Challenge 2: conversation
+```mermaid
+flowchart TD
+  U[desk chat] --> L[chat.run_chat loop]
+  L -->|/reset /save /load| S[(.desk/sessions/NAME.json)]
+  L -->|user msg appended| H[message list]
+  H --> W[trim_window: drop oldest user+assistant pairs, optional pin first]
+  W -->|system + ALL remaining messages| T[TurnStream: retry before 1st token]
+  T -->|stream| API[(Model API / Mock)]
+  T -->|text chunks| O[terminal]
+  T -->|usage| M[per-turn + running totals]
+  T -->|assistant text| H
 ```

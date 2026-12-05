@@ -22,12 +22,25 @@ def build_parser() -> argparse.ArgumentParser:
     a.add_argument("question")
     a.add_argument("--model", help="override DESK_MODEL")
     a.add_argument("--temperature", type=float, help="sampling temperature (0-1)")
+    c = sub.add_parser("chat", help="interactive multi-turn chat with streaming")
+    c.add_argument("--model", help="override DESK_MODEL")
+    c.add_argument("--window", type=int, default=None, help="max history tokens before old turns are dropped (default 8000 / DESK_WINDOW_TOKENS)")
+    c.add_argument("--pin-first", action="store_true", help="keep the first user message when the window slides")
     return p
 
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     settings = Settings.from_env()
+    if args.cmd == "chat":
+        import os
+        from .chat import run_chat
+        try:
+            run_chat(settings, model=args.model, window=args.window or int(os.environ.get("DESK_WINDOW_TOKENS", 8000)), pin_first=args.pin_first)
+        except DeskError as exc:
+            print(f"desk: error: {exc}", file=sys.stderr)
+            return 1
+        return 0
     try:
         reply = ask(args.question, settings, model=args.model, temperature=args.temperature)
     except DeskError as exc:

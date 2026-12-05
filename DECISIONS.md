@@ -12,3 +12,7 @@
 | D9 | Depend on `httpx2` explicitly | The anthropic 2.17.0 SDK uses it; needed to build simulated errors |
 | D10 | `max_tokens=1024` per call in Ch1 | Bounds cost for a one-line Q&A tool |
 | D11 | Tag `ch01` pending: git tag push and REST tag creation both 403 through the session proxy | Not circumvented; awaiting user decision. No later challenge starts until ch01 is on GitHub |
+| D12 | Proceed past missing remote tags on user instruction | User chose "continue without tags"; local annotated tags kept for later push |
+| D13 | Chat history window uses a ~4 chars/token estimate and drops user+assistant pairs | No tokenizer offline; keeps role alternation valid |
+| D14 | Streaming retries only before the first token | Avoids duplicated text after partial output |
+| D15 | `temperature` sent via `extra_body` | SDK 2.17.0 has no such keyword |

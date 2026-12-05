@@ -52,3 +52,40 @@ comparison is NOT RUN (mock output is deterministic and would prove nothing).
 - [ ] Stretch: 5 runs at temperature 0 and 1, compared
 - [ ] Real cost footer check against actual usage
 No mock result is used as evidence for any of these.
+
+## Challenge 2 — Conversation
+**Environment limitation:** still no `ANTHROPIC_API_KEY`; all runs below use the labelled mock provider. The mock reports how many messages it received, so it proves
+*what Desk sends*, never how well a model answers.
+
+### Defect found in Challenge 1 (fixed here)
+The installed `anthropic` 2.17.0 `messages.create()` / `.stream()` have **no `temperature` keyword** (checked with `inspect.signature`). Challenge 1's `--temperature`
+passed it as a keyword, which would have raised `TypeError` against the real SDK; the mock accepts any kwargs, so Ch1's tests missed it. Fix: send it as
+`extra_body={"temperature": t}`. Added regression test binding the request to the real SDK signatures. Whether the API accepts `temperature` for the configured model is UNVERIFIED (no key).
+
+### Acceptance criteria
+| Criterion | Result | Evidence |
+|---|---|---|
+| Follow-ups ("and the second one?") work | **PASS (plumbing) / BLOCKED (model semantics)** | 3rd request carried messages `[user, assistant, user, assistant, user]` incl. turn 1; real model comprehension NOT RUN |
+| Output visibly streams | PASS | piped run: 27 separate reads, first token chunk ~1s after start (≈0.9s process startup), then one every 0.2s; non-streaming would print nothing until 5.67s |
+| Saved session reloads and continues | PASS | `/save demo` in one process, `/load demo` in another: 4 messages restored, next request carried 5 messages; token totals preserved |
+| /reset, /save, /load, tokens per turn + running total | PASS | outputs above; names validated (`../evil`, spaces, >64 chars rejected); corrupt/missing files give clear errors |
+| Sliding window drops oldest turns | PASS | 40 turns, 2,000-token window: only 19 messages sent on the last request, 60 messages dropped in total |
+| System prompt: role, tone, "if you don't know, say so" | PASS (text) / behaviour NOT RUN | unit test checks the clauses are present |
+| Stretch: pin system + first user message | PASS | `--pin-first`: first request message stays "My name is Ravi..." where without it the oldest kept turn is "filler turn 31" |
+
+Tests: `pytest` → **36 passed** (15 Ch1 incl. new regression, 21 Ch2).
+
+### Break it
+1. *Paste five emails, ask for order lines, load into Python, 3 runs, compare formats* — **NOT RUN** (needs a real model). Expected: prose or inconsistent JSON; this is the Challenge 3 motivation. Nothing is claimed here.
+2. *40 turns then ask about turn 2* — **Partially run.** Structurally: with a 2,000-token window the turn-2 fact ("Ravi") was gone from the request by turn 40
+   (`'Ravi' in request? False`), so any model must fail; with `--pin-first` it survives, at the cost of keeping stale text forever. With the default 8,000-token window and short turns
+   nothing would be dropped, and a real model's recall at that length is NOT MEASURED. Parked for Challenge 9 as instructed.
+
+### Other findings
+- Retry only happens before the first token. If the stream dies mid-answer Desk reports it and does not retry (a silent retry would duplicate text). Failed turns are not added to history.
+- Token counts for the window are a ~4 chars/token estimate; real usage from the API is what is displayed.
+- The window drops whole user+assistant pairs, so roles keep alternating as the API requires.
+- A plain dropped-history window loses facts silently: the user is told only via a "window dropped N message(s)" note in the turn line.
+
+### Outstanding API-dependent items (BLOCKED until a valid key is configured)
+- Real follow-up comprehension; real streaming latency; five-email extraction x3 runs; turn-2 recall at realistic lengths; all Challenge 1 items listed above.
