@@ -1,0 +1,202 @@
+sku,name,category,unit_price,stock,specs
+MS-VLV-0100,Brass Gate Valve 2in,Valves,1100,240,material=Brass; type=Gate; size=2in; connection=BSP threaded; PN16
+MS-VLV-0110,Brass Ball Valve 1in,Valves,540,240,material=Brass; type=Ball; size=1in; connection=BSP threaded; PN16
+MS-VLV-0120,Stainless Steel 304 Ball Valve 2in,Valves,1890,650,material=Stainless Steel 304; type=Ball; size=2in; connection=BSP threaded; PN16
+MS-VLV-0130,Stainless Steel 304 Check Valve 0.5in,Valves,590,400,material=Stainless Steel 304; type=Check; size=0.5in; connection=BSP threaded; PN16
+MS-VLV-0140,PVC Gate Valve 1in,Valves,295,85,material=PVC; type=Gate; size=1in; connection=BSP threaded; PN16
+MS-VLV-0150,Stainless Steel 304 Ball Valve 1in,Valves,1135,120,material=Stainless Steel 304; type=Ball; size=1in; connection=BSP threaded; PN16
+MS-VLV-0160,Brass Globe Valve 4in,Valves,3640,0,material=Brass; type=Globe; size=4in; connection=BSP threaded; PN16
+MS-VLV-0170,Brass Ball Valve 3in,Valves,1710,650,material=Brass; type=Ball; size=3in; connection=BSP threaded; PN16
+MS-VLV-0180,Stainless Steel 304 Needle Valve 3in,Valves,5985,240,material=Stainless Steel 304; type=Needle; size=3in; connection=BSP threaded; PN16
+MS-VLV-0190,Brass Globe Valve 3in,Valves,2470,40,material=Brass; type=Globe; size=3in; connection=BSP threaded; PN16
+MS-VLV-0200,Brass Ball Valve 2in,Valves,1875,40,material=Brass; type=Ball; size=2in; connection=BSP threaded; PN16
+MS-VLV-0210,Stainless Steel 304 Check Valve 2in,Valves,1680,400,material=Stainless Steel 304; type=Check; size=2in; connection=BSP threaded; PN16
+MS-VLV-0220,Cast Iron Butterfly Valve 1in,Valves,1850,400,material=Cast Iron; type=Butterfly; size=1in; connection=BSP threaded; PN16
+MS-VLV-0230,Stainless Steel 304 Needle Valve 0.5in,Valves,1100,40,material=Stainless Steel 304; type=Needle; size=0.5in; connection=BSP threaded; PN16
+MS-VLV-0240,PVC Needle Valve 4in,Valves,1890,650,material=PVC; type=Needle; size=4in; connection=BSP threaded; PN16
+MS-VLV-0250,Cast Iron Needle Valve 1in,Valves,1260,400,material=Cast Iron; type=Needle; size=1in; connection=BSP threaded; PN16
+MS-VLV-0260,PVC Gate Valve 0.5in,Valves,175,40,material=PVC; type=Gate; size=0.5in; connection=BSP threaded; PN16
+MS-VLV-0270,Brass Butterfly Valve 4in,Valves,6160,15,material=Brass; type=Butterfly; size=4in; connection=BSP threaded; PN16
+MS-VLV-0280,Brass Gate Valve 0.5in,Valves,385,297,material=Brass; type=Gate; size=0.5in; connection=BSP threaded; PN16
+MS-VLV-0290,Cast Iron Ball Valve 0.5in,Valves,440,120,material=Cast Iron; type=Ball; size=0.5in; connection=BSP threaded; PN16
+MS-VLV-0300,PVC Globe Valve 4in,Valves,1640,120,material=PVC; type=Globe; size=4in; connection=BSP threaded; PN16
+MS-VLV-0310,Stainless Steel 304 Globe Valve 4in,Valves,7645,0,material=Stainless Steel 304; type=Globe; size=4in; connection=BSP threaded; PN16
+MS-VLV-0320,Stainless Steel 304 Ball Valve 4in,Valves,5290,40,material=Stainless Steel 304; type=Ball; size=4in; connection=BSP threaded; PN16
+MS-VLV-0330,Brass Check Valve 2in,Valves,800,0,material=Brass; type=Check; size=2in; connection=BSP threaded; PN16
+MS-VLV-0340,Brass Butterfly Valve 1in,Valves,1320,400,material=Brass; type=Butterfly; size=1in; connection=BSP threaded; PN16
+MS-VLV-0350,PVC Check Valve 2in,Valves,360,240,material=PVC; type=Check; size=2in; connection=BSP threaded; PN16
+MS-VLV-0360,Stainless Steel 304 Gate Valve 3in,Valves,4390,85,material=Stainless Steel 304; type=Gate; size=3in; connection=BSP threaded; PN16
+MS-VLV-0370,Brass Needle Valve 2in,Valves,1500,15,material=Brass; type=Needle; size=2in; connection=BSP threaded; PN16
+MS-FIT-0100,Galvanized Steel Flange 0.5in,Fittings,90,40,material=Galvanized Steel; size=0.5in; thread=BSP
+MS-FIT-0110,Brass Elbow 45deg 3in,Fittings,305,650,material=Brass; size=3in; thread=BSP
+MS-FIT-0120,Stainless Steel 316 Flange 1in,Fittings,600,85,material=Stainless Steel 316; size=1in; thread=BSP
+MS-FIT-0130,PVC Elbow 45deg 0.5in,Fittings,15,400,material=PVC; size=0.5in; thread=BSP
+MS-FIT-0140,Galvanized Steel End Cap 0.5in,Fittings,15,240,material=Galvanized Steel; size=0.5in; thread=BSP
+MS-FIT-0150,PVC Flange 2in,Fittings,200,40,material=PVC; size=2in; thread=BSP
+MS-FIT-0160,Stainless Steel 316 Tee 2in,Fittings,710,15,material=Stainless Steel 316; size=2in; thread=BSP
+MS-FIT-0170,Brass Coupling 0.5in,Fittings,30,400,material=Brass; size=0.5in; thread=BSP
+MS-FIT-0180,Galvanized Steel Reducer 2in,Fittings,145,240,material=Galvanized Steel; size=2in; thread=BSP
+MS-FIT-0190,Galvanized Steel Nipple 0.5in,Fittings,15,0,material=Galvanized Steel; size=0.5in; thread=BSP
+MS-FIT-0200,Galvanized Steel Coupling 0.5in,Fittings,20,240,material=Galvanized Steel; size=0.5in; thread=BSP
+MS-FIT-0210,Stainless Steel 316 Coupling 0.5in,Fittings,70,0,material=Stainless Steel 316; size=0.5in; thread=BSP
+MS-FIT-0220,Brass Reducer 0.5in,Fittings,50,0,material=Brass; size=0.5in; thread=BSP
+MS-FIT-0230,PVC Tee 3in,Fittings,175,40,material=PVC; size=3in; thread=BSP
+MS-FIT-0240,Brass Elbow 90deg 0.5in,Fittings,45,240,material=Brass; size=0.5in; thread=BSP
+MS-FIT-0250,PVC Elbow 90deg 0.5in,Fittings,15,513,material=PVC; size=0.5in; thread=BSP
+MS-FIT-0260,Galvanized Steel Reducer 1in,Fittings,65,650,material=Galvanized Steel; size=1in; thread=BSP
+MS-FIT-0270,Brass Coupling 2in,Fittings,130,240,material=Brass; size=2in; thread=BSP
+MS-FIT-0280,Stainless Steel 316 End Cap 2in,Fittings,200,40,material=Stainless Steel 316; size=2in; thread=BSP
+MS-FIT-0290,PVC Elbow 90deg 1in,Fittings,30,15,material=PVC; size=1in; thread=BSP
+MS-FIT-0300,PVC Elbow 45deg 1in,Fittings,30,650,material=PVC; size=1in; thread=BSP
+MS-FIT-0310,PVC Union 1in,Fittings,75,85,material=PVC; size=1in; thread=BSP
+MS-FIT-0320,Galvanized Steel Union 2in,Fittings,325,40,material=Galvanized Steel; size=2in; thread=BSP
+MS-FIT-0330,Stainless Steel 316 Tee 0.5in,Fittings,160,15,material=Stainless Steel 316; size=0.5in; thread=BSP
+MS-FIT-0340,PVC Union 0.5in,Fittings,35,40,material=PVC; size=0.5in; thread=BSP
+MS-FIT-0350,Stainless Steel 316 Elbow 90deg 0.5in,Fittings,105,0,material=Stainless Steel 316; size=0.5in; thread=BSP
+MS-FIT-0360,Galvanized Steel Coupling 3in,Fittings,150,0,material=Galvanized Steel; size=3in; thread=BSP
+MS-FIT-0370,Galvanized Steel Coupling 1in,Fittings,40,15,material=Galvanized Steel; size=1in; thread=BSP
+MS-FAS-0100,Threaded Stud M16 Zinc Plated (pack of 100),Fasteners,2430,240,size=M16; finish=Zinc Plated; pack=100
+MS-FAS-0110,Hex Nut M8 Stainless A2 (pack of 100),Fasteners,625,705,size=M8; finish=Stainless A2; pack=100
+MS-FAS-0120,Threaded Stud M12 Zinc Plated (pack of 100),Fasteners,1410,120,size=M12; finish=Zinc Plated; pack=100
+MS-FAS-0130,Flat Washer M8 Stainless A2 (pack of 100),Fasteners,335,0,size=M8; finish=Stainless A2; pack=100
+MS-FAS-0140,Hex Bolt M12 Stainless A2 (pack of 100),Fasteners,2220,85,size=M12; finish=Stainless A2; pack=100
+MS-FAS-0150,Socket Cap Screw M8 Stainless A2 (pack of 100),Fasteners,1345,0,size=M8; finish=Stainless A2; pack=100
+MS-FAS-0160,Threaded Stud M8 Zinc Plated (pack of 100),Fasteners,640,120,size=M8; finish=Zinc Plated; pack=100
+MS-FAS-0170,Threaded Stud M12 Stainless A2 (pack of 100),Fasteners,3380,650,size=M12; finish=Stainless A2; pack=100
+MS-FAS-0180,Anchor Bolt M10 Stainless A2 (pack of 100),Fasteners,3170,15,size=M10; finish=Stainless A2; pack=100
+MS-FAS-0190,Self-Tapping Screw M12 Zinc Plated (pack of 100),Fasteners,835,15,size=M12; finish=Zinc Plated; pack=100
+MS-FAS-0200,Self-Tapping Screw M10 Zinc Plated (pack of 100),Fasteners,570,650,size=M10; finish=Zinc Plated; pack=100
+MS-FAS-0210,Self-Tapping Screw M6 Zinc Plated (pack of 100),Fasteners,265,155,size=M6; finish=Zinc Plated; pack=100
+MS-FAS-0220,Threaded Stud M10 Stainless A2 (pack of 100),Fasteners,2305,240,size=M10; finish=Stainless A2; pack=100
+MS-FAS-0230,Hex Nut M12 Zinc Plated (pack of 100),Fasteners,570,85,size=M12; finish=Zinc Plated; pack=100
+MS-FAS-0240,Flat Washer M12 Stainless A2 (pack of 100),Fasteners,740,240,size=M12; finish=Stainless A2; pack=100
+MS-FAS-0250,Socket Cap Screw M6 Stainless A2 (pack of 100),Fasteners,940,650,size=M6; finish=Stainless A2; pack=100
+MS-FAS-0260,Hex Bolt M8 Zinc Plated (pack of 100),Fasteners,420,40,size=M8; finish=Zinc Plated; pack=100
+MS-FAS-0270,Anchor Bolt M8 Stainless A2 (pack of 100),Fasteners,2110,529,size=M8; finish=Stainless A2; pack=100
+MS-FAS-0280,Flat Washer M12 Zinc Plated (pack of 100),Fasteners,310,120,size=M12; finish=Zinc Plated; pack=100
+MS-FAS-0290,Anchor Bolt M12 Zinc Plated (pack of 100),Fasteners,1935,240,size=M12; finish=Zinc Plated; pack=100
+MS-FAS-0300,Hex Nut M10 Zinc Plated (pack of 100),Fasteners,390,15,size=M10; finish=Zinc Plated; pack=100
+MS-FAS-0310,Hex Bolt M16 Stainless A2 (pack of 100),Fasteners,3830,40,size=M16; finish=Stainless A2; pack=100
+MS-FAS-0320,Hex Nut M16 Zinc Plated (pack of 100),Fasteners,990,0,size=M16; finish=Zinc Plated; pack=100
+MS-FAS-0330,Flat Washer M16 Zinc Plated (pack of 100),Fasteners,530,650,size=M16; finish=Zinc Plated; pack=100
+MS-FAS-0340,Self-Tapping Screw M10 Stainless A2 (pack of 100),Fasteners,1370,0,size=M10; finish=Stainless A2; pack=100
+MS-FAS-0350,Self-Tapping Screw M12 Stainless A2 (pack of 100),Fasteners,2005,0,size=M12; finish=Stainless A2; pack=100
+MS-FAS-0360,Socket Cap Screw M12 Zinc Plated (pack of 100),Fasteners,1230,40,size=M12; finish=Zinc Plated; pack=100
+MS-FAS-0370,Socket Cap Screw M10 Stainless A2 (pack of 100),Fasteners,2015,332,size=M10; finish=Stainless A2; pack=100
+MS-FAS-0380,Anchor Bolt M6 Zinc Plated (pack of 100),Fasteners,615,85,size=M6; finish=Zinc Plated; pack=100
+MS-FAS-0390,Anchor Bolt M8 Zinc Plated (pack of 100),Fasteners,880,385,size=M8; finish=Zinc Plated; pack=100
+MS-PMP-0100,Gear Pump 1.5kW,Pumps,24650,120,power=1.5kW; type=Gear; voltage=415V 3-phase
+MS-PMP-0110,Diaphragm Pump 0.37kW,Pumps,12460,650,power=0.37kW; type=Diaphragm; voltage=415V 3-phase
+MS-PMP-0120,Gear Pump 0.75kW,Pumps,14500,315,power=0.75kW; type=Gear; voltage=415V 3-phase
+MS-PMP-0130,Diaphragm Pump 3.7kW,Pumps,64080,650,power=3.7kW; type=Diaphragm; voltage=415V 3-phase
+MS-PMP-0140,Submersible Pump 0.37kW,Pumps,8820,650,power=0.37kW; type=Submersible; voltage=415V 3-phase
+MS-PMP-0150,Booster Pump 3.7kW,Pumps,75600,15,power=3.7kW; type=Booster; voltage=415V 3-phase
+MS-PMP-0160,Booster Pump 0.75kW,Pumps,21000,0,power=0.75kW; type=Booster; voltage=415V 3-phase
+MS-PMP-0170,Diaphragm Pump 1.5kW,Pumps,30260,120,power=1.5kW; type=Diaphragm; voltage=415V 3-phase
+MS-PMP-0180,Submersible Pump 3.7kW,Pumps,45360,459,power=3.7kW; type=Submersible; voltage=415V 3-phase
+MS-PMP-0190,Gear Pump 3.7kW,Pumps,52200,120,power=3.7kW; type=Gear; voltage=415V 3-phase
+MS-PMP-0200,Centrifugal Pump 2.2kW,Pumps,23520,0,power=2.2kW; type=Centrifugal; voltage=415V 3-phase
+MS-PMP-0210,Gear Pump 0.37kW,Pumps,10150,120,power=0.37kW; type=Gear; voltage=415V 3-phase
+MS-PMP-0220,Submersible Pump 1.5kW,Pumps,21420,0,power=1.5kW; type=Submersible; voltage=415V 3-phase
+MS-PMP-0230,Submersible Pump 0.75kW,Pumps,12600,400,power=0.75kW; type=Submersible; voltage=415V 3-phase
+MS-PMP-0240,Centrifugal Pump 0.75kW,Pumps,9800,120,power=0.75kW; type=Centrifugal; voltage=415V 3-phase
+MS-PMP-0250,Diaphragm Pump 2.2kW,Pumps,42720,650,power=2.2kW; type=Diaphragm; voltage=415V 3-phase
+MS-SAF-0100,Safety Helmet Standard,Safety,380,85,variant=Standard; standard=IS/EN certified
+MS-SAF-0110,Safety Helmet Heavy Duty,Safety,390,120,variant=Heavy Duty; standard=IS/EN certified
+MS-SAF-0120,Nitrile Gloves Size M,Safety,240,650,variant=Size M; standard=IS/EN certified
+MS-SAF-0130,Nitrile Gloves Size L,Safety,250,240,variant=Size L; standard=IS/EN certified
+MS-SAF-0140,Nitrile Gloves Size XL,Safety,260,0,variant=Size XL; standard=IS/EN certified
+MS-SAF-0150,Safety Goggles Clear,Safety,210,650,variant=Clear; standard=IS/EN certified
+MS-SAF-0160,Safety Goggles Tinted,Safety,220,644,variant=Tinted; standard=IS/EN certified
+MS-SAF-0170,Ear Muffs SNR 27,Safety,460,40,variant=SNR 27; standard=IS/EN certified
+MS-SAF-0180,Ear Muffs SNR 31,Safety,470,202,variant=SNR 31; standard=IS/EN certified
+MS-SAF-0190,Hi-Vis Vest Class 2,Safety,290,806,variant=Class 2; standard=IS/EN certified
+MS-SAF-0200,Hi-Vis Vest Class 3,Safety,300,240,variant=Class 3; standard=IS/EN certified
+MS-SAF-0210,Steel Toe Boots UK 8,Safety,2150,85,variant=UK 8; standard=IS/EN certified
+MS-SAF-0220,Steel Toe Boots UK 9,Safety,2160,15,variant=UK 9; standard=IS/EN certified
+MS-SAF-0230,Steel Toe Boots UK 10,Safety,2170,0,variant=UK 10; standard=IS/EN certified
+MS-SAF-0240,Half-Face Respirator P2,Safety,1350,15,variant=P2; standard=IS/EN certified
+MS-SAF-0250,Half-Face Respirator A1P2,Safety,1360,120,variant=A1P2; standard=IS/EN certified
+MS-SAF-0260,Full Body Harness Standard,Safety,3200,882,variant=Standard; standard=IS/EN certified
+MS-SAF-0270,Full Body Harness Dual Lanyard,Safety,3210,240,variant=Dual Lanyard; standard=IS/EN certified
+MS-SAF-0280,Face Shield Standard,Safety,330,15,variant=Standard; standard=IS/EN certified
+MS-HAZ-0100,Industrial Solvent 20L,Hazardous Goods,4200,15,class=DG regulated; ship by approved carrier only; see hazardous-goods policy
+MS-HAZ-0110,Acetylene Cylinder 7kg,Hazardous Goods,5600,400,class=DG regulated; ship by approved carrier only; see hazardous-goods policy
+MS-HAZ-0120,Compressed Nitrogen Cylinder 47L,Hazardous Goods,2900,40,class=DG regulated; ship by approved carrier only; see hazardous-goods policy
+MS-HAZ-0130,Sulphuric Acid 5L,Hazardous Goods,1450,15,class=DG regulated; ship by approved carrier only; see hazardous-goods policy
+MS-HAZ-0140,Caustic Soda Flakes 25kg,Hazardous Goods,2650,15,class=DG regulated; ship by approved carrier only; see hazardous-goods policy
+MS-HAZ-0150,Lithium Battery Pack 48V,Hazardous Goods,18400,240,class=DG regulated; ship by approved carrier only; see hazardous-goods policy
+MS-HAZ-0160,Paint Thinner 20L,Hazardous Goods,3100,851,class=DG regulated; ship by approved carrier only; see hazardous-goods policy
+MS-HAZ-0170,Degreaser Concentrate 20L,Hazardous Goods,3650,877,class=DG regulated; ship by approved carrier only; see hazardous-goods policy
+MS-HAZ-0180,Propane Cylinder 19kg,Hazardous Goods,3300,85,class=DG regulated; ship by approved carrier only; see hazardous-goods policy
+MS-HAZ-0190,Hydraulic Oil ISO 68 20L,Hazardous Goods,4800,85,class=DG regulated; ship by approved carrier only; see hazardous-goods policy
+MS-HAZ-0200,Hydrochloric Acid 5L,Hazardous Goods,1250,0,class=DG regulated; ship by approved carrier only; see hazardous-goods policy
+MS-HAZ-0210,Epoxy Resin Kit 4kg,Hazardous Goods,2200,666,class=DG regulated; ship by approved carrier only; see hazardous-goods policy
+MS-HAZ-0220,Aerosol Lubricant (case of 12),Hazardous Goods,2700,85,class=DG regulated; ship by approved carrier only; see hazardous-goods policy
+MS-HAZ-0230,Calcium Hypochlorite 45kg,Hazardous Goods,6900,85,class=DG regulated; ship by approved carrier only; see hazardous-goods policy
+MS-ELC-0100,PVC Copper Cable 2.5mm2 100m,Electrical,5900,0,rating as per name; IS certified
+MS-ELC-0110,PVC Copper Cable 4mm2 100m,Electrical,8900,0,rating as per name; IS certified
+MS-ELC-0120,MCB 16A Single Pole,Electrical,310,240,rating as per name; IS certified
+MS-ELC-0130,MCB 32A Double Pole,Electrical,640,650,rating as per name; IS certified
+MS-ELC-0140,Contactor 25A 3-pole,Electrical,1850,400,rating as per name; IS certified
+MS-ELC-0150,Contactor 40A 3-pole,Electrical,2950,120,rating as per name; IS certified
+MS-ELC-0160,Thermal Overload Relay 12-18A,Electrical,1450,725,rating as per name; IS certified
+MS-ELC-0170,Terminal Block 10mm2 (pack of 50),Electrical,780,15,rating as per name; IS certified
+MS-ELC-0180,DOL Motor Starter 5HP,Electrical,4100,0,rating as per name; IS certified
+MS-ELC-0190,LED Floodlight 100W,Electrical,1650,85,rating as per name; IS certified
+MS-ELC-0200,LED Floodlight 200W,Electrical,2950,400,rating as per name; IS certified
+MS-ELC-0210,Isolator Switch 63A,Electrical,1250,40,rating as per name; IS certified
+MS-ELC-0220,Industrial Socket 32A IP67,Electrical,890,260,rating as per name; IS certified
+MS-ELC-0230,Cable Gland M20 (pack of 20),Electrical,540,650,rating as per name; IS certified
+MS-ELC-0240,Cable Tray 2m Galvanized,Electrical,1180,0,rating as per name; IS certified
+MS-ELC-0250,Push Button Station,Electrical,420,0,rating as per name; IS certified
+MS-ELC-0260,Proximity Sensor M18 NPN,Electrical,960,240,rating as per name; IS certified
+MS-ELC-0270,Digital Panel Meter,Electrical,1320,85,rating as per name; IS certified
+MS-ELC-0280,Control Transformer 100VA,Electrical,2150,650,rating as per name; IS certified
+MS-ELC-0290,VFD 1.5kW,Electrical,9800,193,rating as per name; IS certified
+MS-TLS-0100,Combination Spanner Set 8-24mm,Tools,2450,240,industrial grade
+MS-TLS-0110,Adjustable Wrench 12in,Tools,890,598,industrial grade
+MS-TLS-0120,Pipe Wrench 18in,Tools,1650,85,industrial grade
+MS-TLS-0130,Torque Wrench 40-200Nm,Tools,6900,0,industrial grade
+MS-TLS-0140,Digital Vernier Caliper 150mm,Tools,1850,0,industrial grade
+MS-TLS-0150,Cordless Drill 18V,Tools,7800,40,industrial grade
+MS-TLS-0160,Angle Grinder 4in,Tools,3400,0,industrial grade
+MS-TLS-0170,Hacksaw Frame,Tools,380,0,industrial grade
+MS-TLS-0180,Bench Vice 150mm,Tools,4200,0,industrial grade
+MS-TLS-0190,Socket Set 1/2in 32pc,Tools,5200,0,industrial grade
+MS-TLS-0200,Allen Key Set Metric,Tools,540,120,industrial grade
+MS-TLS-0210,Measuring Tape 8m,Tools,260,85,industrial grade
+MS-TLS-0220,Rubber Mallet 500g,Tools,330,40,industrial grade
+MS-TLS-0230,Pipe Cutter 1-2in,Tools,1450,85,industrial grade
+MS-TLS-0240,Soldering Iron 60W,Tools,720,780,industrial grade
+MS-TLS-0250,Spirit Level 600mm,Tools,690,0,industrial grade
+MS-TLS-0260,Hydraulic Jack 5T,Tools,3900,240,industrial grade
+MS-TLS-0270,Wire Stripper,Tools,420,0,industrial grade
+MS-TLS-0280,Bolt Cutter 24in,Tools,2150,0,industrial grade
+MS-TLS-0290,Multimeter Digital,Tools,1950,85,industrial grade
+MS-TLS-0300,Heat Gun 2000W,Tools,2650,400,industrial grade
+MS-TLS-0310,Impact Wrench 1/2in,Tools,9400,120,industrial grade
+MS-BRG-0100,Deep Groove Ball Bearing 6204,Bearings,220,0,ISO standard; sealed
+MS-BRG-0110,Deep Groove Ball Bearing 6205,Bearings,260,40,ISO standard; sealed
+MS-BRG-0120,Deep Groove Ball Bearing 6305,Bearings,340,650,ISO standard; sealed
+MS-BRG-0130,Tapered Roller Bearing 30205,Bearings,480,0,ISO standard; sealed
+MS-BRG-0140,Tapered Roller Bearing 32008,Bearings,760,85,ISO standard; sealed
+MS-BRG-0150,Spherical Roller Bearing 22210,Bearings,2450,85,ISO standard; sealed
+MS-BRG-0160,Pillow Block UCP205,Bearings,690,120,ISO standard; sealed
+MS-BRG-0170,Pillow Block UCP208,Bearings,980,650,ISO standard; sealed
+MS-BRG-0180,Thrust Ball Bearing 51108,Bearings,410,240,ISO standard; sealed
+MS-BRG-0190,Needle Roller Bearing NK25,Bearings,350,240,ISO standard; sealed
+MS-BRG-0200,Linear Bearing LM12UU,Bearings,280,0,ISO standard; sealed
+MS-BRG-0210,Angular Contact Bearing 7205,Bearings,740,120,ISO standard; sealed
+MS-HOS-0100,Air Hose 0.5in x 30m,Hoses,925,400,bore=0.5in; length=30m
+MS-HOS-0110,Fuel Hose 0.5in x 10m,Hoses,575,0,bore=0.5in; length=10m
+MS-HOS-0120,Hydraulic Hose 2in x 20m,Hoses,6020,240,bore=2in; length=20m
+MS-HOS-0130,Hydraulic Hose 0.5in x 30m,Hoses,2335,240,bore=0.5in; length=30m
+MS-HOS-0140,Fuel Hose 1in x 20m,Hoses,1825,120,bore=1in; length=20m
+MS-HOS-0150,Hydraulic Hose 1in x 10m,Hoses,1440,120,bore=1in; length=10m
+MS-HOS-0160,Air Hose 2in x 20m,Hoses,2385,766,bore=2in; length=20m
+MS-HOS-0170,Water Delivery Hose 0.5in x 20m,Hoses,515,120,bore=0.5in; length=20m
+MS-HOS-0180,Air Hose 2in x 10m,Hoses,1255,400,bore=2in; length=10m
+MS-HOS-0190,Water Delivery Hose 1in x 10m,Hoses,450,0,bore=1in; length=10m
+MS-HOS-0200,Water Delivery Hose 0.5in x 30m,Hoses,730,240,bore=0.5in; length=30m
+MS-HOS-0210,Air Hose 1in x 20m,Hoses,1085,0,bore=1in; length=20m

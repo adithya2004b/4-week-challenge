@@ -1,0 +1,86 @@
+{
+  "note": "Answer key for Challenge 12. Each entry is an order line whose unit_price differs from catalog.csv.",
+  "count": 10,
+  "mismatches": [
+    {
+      "order_id": "MS-10014",
+      "sku": "MS-HOS-0140",
+      "catalog_unit_price": 1825,
+      "order_unit_price": 2555,
+      "qty": 1,
+      "difference_inr": 730
+    },
+    {
+      "order_id": "MS-10015",
+      "sku": "MS-FAS-0140",
+      "catalog_unit_price": 2220,
+      "order_unit_price": 3110,
+      "qty": 1,
+      "difference_inr": 890
+    },
+    {
+      "order_id": "MS-10028",
+      "sku": "MS-ELC-0110",
+      "catalog_unit_price": 8900,
+      "order_unit_price": 6230,
+      "qty": 5,
+      "difference_inr": -13350
+    },
+    {
+      "order_id": "MS-10123",
+      "sku": "MS-ELC-0120",
+      "catalog_unit_price": 310,
+      "order_unit_price": 355,
+      "qty": 200,
+      "difference_inr": 9000
+    },
+    {
+      "order_id": "MS-10135",
+      "sku": "MS-SAF-0150",
+      "catalog_unit_price": 210,
+      "order_unit_price": 295,
+      "qty": 1,
+      "difference_inr": 85
+    },
+    {
+      "order_id": "MS-10172",
+      "sku": "MS-BRG-0130",
+      "catalog_unit_price": 480,
+      "order_unit_price": 670,
+      "qty": 100,
+      "difference_inr": 19000
+    },
+    {
+      "order_id": "MS-10209",
+      "sku": "MS-PMP-0120",
+      "catalog_unit_price": 14500,
+      "order_unit_price": 17690,
+      "qty": 2,
+      "difference_inr": 6380
+    },
+    {
+      "order_id": "MS-10379",
+      "sku": "MS-HOS-0170",
+      "catalog_unit_price": 515,
+      "order_unit_price": 670,
+      "qty": 5,
+      "difference_inr": 775
+    },
+    {
+      "order_id": "MS-10440",
+      "sku": "MS-HAZ-0110",
+      "catalog_unit_price": 5600,
+      "order_unit_price": 3920,
+      "qty": 2,
+      "difference_inr": -3360
+    },
+    {
+      "order_id": "MS-10448",
+      "sku": "MS-ELC-0200",
+      "catalog_unit_price": 2950,
+      "order_unit_price": 2510,
+      "qty": 2,
+      "difference_inr": -880
+    }
+  ]
+}
