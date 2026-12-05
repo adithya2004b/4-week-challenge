@@ -27,3 +27,7 @@ htmlcov/
 .DS_Store
 .idea/
 .vscode/
+
+# Generated extraction output (mock or model runs; regenerate with `desk extract`)
+results.jsonl
+needs_review.jsonl
