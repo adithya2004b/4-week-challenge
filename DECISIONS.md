@@ -11,3 +11,4 @@
 | D8 | Footer cost uses assumed per-Mtok prices (env-overridable) | Spec asks for an estimate; real prices not verifiable offline |
 | D9 | Depend on `httpx2` explicitly | The anthropic 2.17.0 SDK uses it; needed to build simulated errors |
 | D10 | `max_tokens=1024` per call in Ch1 | Bounds cost for a one-line Q&A tool |
+| D11 | Tag `ch01` pending: git tag push and REST tag creation both 403 through the session proxy | Not circumvented; awaiting user decision. No later challenge starts until ch01 is on GitHub |
