@@ -1,0 +1,125 @@
+"""One-shot LLM call with retry/backoff. Raw provider SDK only (no agent frameworks)."""
+from __future__ import annotations
+
+import os
+import time
+from dataclasses import dataclass
+from typing import Callable
+
+import anthropic
+
+from .config import Settings
+
+SYSTEM_PROMPT = (
+    "You are Desk, the customer-operations assistant for Meridian Supply Co., a B2B distributor of "
+    "industrial supplies (valves, fittings, fasteners, pumps, safety gear, electrical items, tools, "
+    "bearings, hoses). You help staff and customers with orders, products, and company policy. "
+    "Be concise and professional. If you do not know something, say so plainly instead of guessing."
+)
+
+
+class DeskError(Exception):
+    """A user-facing failure with a clear message."""
+
+
+@dataclass
+class Reply:
+    text: str
+    input_tokens: int
+    output_tokens: int
+    latency_s: float
+    attempts: int
+    model: str
+    cost_usd: float
+    mock: bool = False
+
+
+def estimate_cost(settings: Settings, input_tokens: int, output_tokens: int) -> float:
+    return input_tokens * settings.price_in / 1e6 + output_tokens * settings.price_out / 1e6
+
+
+RETRYABLE = (anthropic.RateLimitError, anthropic.APITimeoutError, anthropic.APIConnectionError, anthropic.InternalServerError)
+
+
+class MockBackend:
+    """Deterministic offline stand-in for the SDK. Never evidence of model quality.
+
+    DESK_SIMULATE=429:N (or timeout:N / conn:N) makes the first N calls fail, to exercise retry logic.
+    DESK_MOCK_LATENCY=<seconds> adds artificial latency.
+    """
+
+    def __init__(self) -> None:
+        self.calls = 0
+        spec = os.environ.get("DESK_SIMULATE", "")
+        self.kind, _, n = spec.partition(":")
+        self.fail_n = int(n) if n.isdigit() else 0
+        self.last_request: dict | None = None
+
+    def create(self, **kw):
+        import httpx2 as httpx
+
+        self.calls += 1
+        self.last_request = kw
+        time.sleep(float(os.environ.get("DESK_MOCK_LATENCY", 0)))
+        if self.calls <= self.fail_n:
+            req = httpx.Request("POST", "https://mock.invalid/v1/messages")
+            if self.kind == "429":
+                raise anthropic.RateLimitError("simulated 429", response=httpx.Response(429, request=req), body=None)
+            if self.kind == "timeout":
+                raise anthropic.APITimeoutError(request=req)
+            raise anthropic.APIConnectionError(message="simulated network failure", request=req)
+        q = kw["messages"][-1]["content"]
+        text = f"[MOCK PROVIDER - not a real model answer] You asked: {q}"
+        n_in = max(1, (len(kw.get("system", "")) + len(q)) // 4)
+        return _Obj(content=[_Obj(type="text", text=text)], usage=_Obj(input_tokens=n_in, output_tokens=max(1, len(text) // 4)))
+
+
+class _Obj:
+    def __init__(self, **kw):
+        self.__dict__.update(kw)
+
+
+def make_backend(settings: Settings):
+    if settings.provider == "mock":
+        return MockBackend()
+    if not settings.api_key:
+        raise DeskError("ANTHROPIC_API_KEY is not set. Export it, put it in .env, or run with DESK_PROVIDER=mock for offline mode.")
+    # max_retries=0: Desk owns the retry policy so it is visible, testable and capped at 3 attempts.
+    client = anthropic.Anthropic(api_key=settings.api_key, timeout=settings.timeout_s, max_retries=0)
+    return client.messages
+
+
+def ask(question: str, settings: Settings, *, backend=None, model: str | None = None, temperature: float | None = None,
+        sleep: Callable[[float], None] = time.sleep) -> Reply:
+    if not question.strip():
+        raise DeskError("Question is empty.")
+    backend = backend or make_backend(settings)
+    model = model or settings.model
+    params: dict = dict(model=model, max_tokens=1024, system=SYSTEM_PROMPT, messages=[{"role": "user", "content": question}])
+    if temperature is not None:
+        params["temperature"] = temperature
+
+    last: Exception | None = None
+    for attempt in range(1, settings.max_attempts + 1):
+        t0 = time.perf_counter()
+        try:
+            resp = backend.create(**params)
+        except RETRYABLE as exc:
+            last = exc
+            if attempt < settings.max_attempts:
+                delay = settings.base_backoff_s * (2 ** (attempt - 1))  # 1s, 2s, ...
+                sleep(delay)
+                continue
+            break
+        except anthropic.AuthenticationError as exc:
+            raise DeskError("Authentication failed: check ANTHROPIC_API_KEY.") from exc
+        except anthropic.APIStatusError as exc:
+            raise DeskError(f"The API rejected the request (HTTP {exc.status_code}): {exc.message}") from exc
+        latency = time.perf_counter() - t0
+        text = "".join(b.text for b in resp.content if getattr(b, "type", "") == "text")
+        u = resp.usage
+        return Reply(text, u.input_tokens, u.output_tokens, latency, attempt, model,
+                     estimate_cost(settings, u.input_tokens, u.output_tokens), mock=settings.provider == "mock")
+    kind = {anthropic.RateLimitError: "was rate limited (HTTP 429)", anthropic.APITimeoutError: "timed out",
+            anthropic.APIConnectionError: "was unreachable (network error)"}.get(type(last), f"failed ({type(last).__name__})")
+    raise DeskError(f"The model service {kind}; gave up after {settings.max_attempts} attempts.")

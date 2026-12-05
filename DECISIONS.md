@@ -7,3 +7,7 @@
 | D4 | Order totals are sums of line totals, tax-free | Keeps mismatch auditing unambiguous |
 | D5 | Bootstrap commit pushed straight to `main` | Empty repo cannot receive a PR; sole exception to PR workflow |
 | D6 | Offline `mock` provider alongside the real Anthropic SDK | No API key in this environment; mock results are never presented as model quality evidence |
+| D7 | SDK `max_retries=0`; Desk implements retry (3 attempts, 1s/2s backoff) on 429, timeout, connection and 5xx | Visible, capped, testable policy |
+| D8 | Footer cost uses assumed per-Mtok prices (env-overridable) | Spec asks for an estimate; real prices not verifiable offline |
+| D9 | Depend on `httpx2` explicitly | The anthropic 2.17.0 SDK uses it; needed to build simulated errors |
+| D10 | `max_tokens=1024` per call in Ch1 | Bounds cost for a one-line Q&A tool |
