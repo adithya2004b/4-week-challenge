@@ -1,0 +1,12 @@
+{
+  "name": "desk-mcp-third-party",
+  "private": true,
+  "description": "Pinned third-party MCP servers used by Desk (supply-chain: exact versions, lockfile committed).",
+  "dependencies": {
+    "@modelcontextprotocol/server-filesystem": "2.4.2",
+    "@modelcontextprotocol/server-memory": "2.2.3",
+    "@modelcontextprotocol/server-everything": "2.4.1",
+    "@modelcontextprotocol/server-sequential-thinking": "2.2.1",
+    "@modelcontextprotocol/inspector": "2.18.0"
+  }
+}

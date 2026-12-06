@@ -266,7 +266,7 @@ class ToolRegistry:
         n = len(list(out.glob("draft-*.txt"))) + 1
         path = out / f"draft-{n:04d}.txt"
         path.write_text(f"DRAFT - NOT SENT\nTo: {a.to}\nSubject: {a.subject}\nSaved: {time.strftime('%Y-%m-%dT%H:%M:%S')}\n\n{a.body}\n", encoding="utf-8")
-        return {"draft_id": path.stem, "path": str(path), "sent": False, "note": "Saved to the outbox for human review. Nothing was sent."}
+        return {"draft_id": path.stem, "path": str(path), "artifact": str(path), "sent": False, "note": "Saved to the outbox for human review. Nothing was sent."}
 
     def _search_catalog(self, a: SearchCatalogArgs):
         words = [w for w in a.query.lower().split() if w]

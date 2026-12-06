@@ -7,3 +7,6 @@ rank-bm25==0.2.2
 pytest==9.2.0
 # httpx2 is the HTTP layer the anthropic SDK pulls in (not plain httpx); Desk imports it only for simulated failures.
 httpx2==2.18.0
+# Ch8: MCP SDK (protocol revision 2026-07-28) and the ASGI server used for Streamable HTTP
+mcp==2.3.0
+uvicorn==0.55.0

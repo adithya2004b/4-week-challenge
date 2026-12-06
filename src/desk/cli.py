@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import argparse
+from pathlib import Path
+import os
 import sys
 
 from .config import Settings
@@ -50,6 +52,15 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--timeout", type=float, default=120.0, help="wall-clock seconds")
     r.add_argument("--max-repeats", type=int, default=2)
     r.add_argument("--trace-file", help="also write the trace as JSONL")
+    r.add_argument("--mcp-config", default=os.environ.get("DESK_MCP_CONFIG"), help="use tools from the MCP servers in this config file (Ch8); without it the Ch7 in-process tools are used")
+    s = sub.add_parser("mcp-serve", help="run the meridian-ops MCP server (stdio by default, --http for Streamable HTTP with bearer-token auth)")
+    s.add_argument("--http", action="store_true")
+    s.add_argument("--host", default="127.0.0.1")
+    s.add_argument("--port", type=int, default=8765)
+    s.add_argument("--tokens-file", help="bearer tokens JSON (default .desk/mcp_tokens.json); created on first --http start if missing")
+    s.add_argument("--read-only", action="store_true", help="do not expose write tools at all")
+    tk = sub.add_parser("mcp-tools", help="connect to the servers in a config file, list their tools and estimate the tokens they cost per request")
+    tk.add_argument("--mcp-config", default=os.environ.get("DESK_MCP_CONFIG", "mcp_servers.json"))
     e = sub.add_parser("extract", help="extract structured OrderRequests from all emails -> results.jsonl (+ needs_review.jsonl)")
     e.add_argument("--emails", default="data/emails")
     e.add_argument("--out", default="results.jsonl")
@@ -80,7 +91,6 @@ def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     settings = Settings.from_env()
     if args.cmd == "chat":
-        import os
         from .chat import run_chat
         try:
             retriever = None
@@ -101,7 +111,6 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         return 0
     if args.cmd == "eval-rag":
-        from pathlib import Path
         from .llm import make_backend
         from .rag_eval import ablation, format_ablation, load_golden
         d = Path(args.data)
@@ -117,7 +126,6 @@ def main(argv: list[str] | None = None) -> int:
               + ("; query rewriter = heuristic MOCK" if settings.provider == "mock" else ""))
         return 0
     if args.cmd == "ingest":
-        from pathlib import Path
         from .store import VectorStore
         d = Path(args.policies)
         if not d.is_dir():
@@ -127,7 +135,6 @@ def main(argv: list[str] | None = None) -> int:
         print(store.ingest(d, args.chunk_tokens, args.overlap_tokens))
         return 0
     if args.cmd == "extract":
-        from pathlib import Path
         from .extract import run_batch
         try:
             res = run_batch(Path(args.emails), Path(args.out), Path(args.review), settings, model=args.model, progress=lambda s: print(s, file=sys.stderr))
@@ -141,7 +148,6 @@ def main(argv: list[str] | None = None) -> int:
         print(f"wrote {args.out} and {args.review}")
         return 0
     if args.cmd == "eval-extract":
-        from pathlib import Path
         from .extract_eval import accuracy_report, check_skus
         try:
             print(accuracy_report(Path(args.results), Path(args.labels))[0])
@@ -153,6 +159,48 @@ def main(argv: list[str] | None = None) -> int:
         if settings.provider == "mock":
             print("\nNOTE: results came from the rule-based MOCK extractor, not a model; accuracy is not LLM evidence.")
         return 0
+    if args.cmd == "mcp-serve":
+        from .mcp_server import StaticTokenVerifier, build_server, default_token_file, make_token_file
+        from .tools import default_registry
+        reg = default_registry(agent=not args.read_only)
+        if not args.http:
+            build_server(reg).run("stdio")                  # stdout belongs to the protocol: nothing else may print here
+            return 0
+        tf = Path(args.tokens_file) if args.tokens_file else default_token_file()
+        if not tf.exists():
+            make_token_file(tf)
+            print(f"desk: created {tf} (mode 600) with a reader token (ops:read) and a writer token (ops:write); open it yourself to copy one", file=sys.stderr)
+        import uvicorn
+        srv = build_server(reg, enforce_scopes=True, token_verifier=StaticTokenVerifier.from_file(tf), resource_url=f"http://{args.host}:{args.port}/mcp")
+        print(f"desk: meridian-ops MCP over Streamable HTTP on http://{args.host}:{args.port}/mcp (bearer auth required)", file=sys.stderr, flush=True)
+        uvicorn.run(srv.streamable_http_app(stateless_http=True, host=args.host), host=args.host, port=args.port, log_level="warning")
+        return 0
+    if args.cmd == "mcp-tools":
+        import json as _j
+        from .mcp_client import McpConfigError, McpHub, load_config
+        try:
+            hub = McpHub(load_config(args.mcp_config)).start()
+        except McpConfigError as exc:
+            print(f"desk: error: {exc}", file=sys.stderr)
+            return 1
+        try:
+            by_server: dict[str, list] = {}
+            for sch in hub.schemas():
+                by_server.setdefault(hub.tool_server(sch["name"]), []).append(sch)
+            for name in hub.servers:
+                if name in hub.errors:
+                    print(f"{name}: UNAVAILABLE - {hub.errors[name]}")
+                    continue
+                tools = by_server.get(name, [])
+                chars = sum(len(_j.dumps(s)) for s in tools)
+                print(f"{name}: {len(tools)} tools, {chars} chars of definitions (~{chars // 4} tokens)")
+                for s in tools:
+                    print(f"    {s['name']}")
+            allc = sum(len(_j.dumps(s)) for s in hub.schemas())
+            print(f"TOTAL {len(hub.schemas())} tools, {allc} chars (~{allc // 4} tokens, 4 chars/token estimate) sent on EVERY request before the user types anything")
+        finally:
+            hub.close()
+        return 0
     if args.cmd == "run":
         from .agent import Limits, format_step, run_agent
         from .tools import default_registry
@@ -160,12 +208,33 @@ def main(argv: list[str] | None = None) -> int:
         def show(s):
             print(format_step(s), flush=True)
             steps_out.append(s)
+        hub = None
         try:
-            ar = run_agent(args.task, settings, default_registry(agent=True), model=args.model, on_step=show,
+            instructions = ""
+            if args.mcp_config:
+                from .mcp_client import McpConfigError, McpHub, load_config
+                try:
+                    hub = McpHub(load_config(args.mcp_config), log_path=os.environ.get("DESK_TOOL_LOG", ".desk/tool_calls.jsonl")).start()
+                except McpConfigError as exc:
+                    print(f"desk: error: {exc}", file=sys.stderr)
+                    return 1
+                for srv_name, why in hub.errors.items():
+                    print(f"desk: warning: MCP server '{srv_name}' unavailable: {why}", file=sys.stderr)
+                if not hub.schemas():
+                    print("desk: error: no MCP tools available (every configured server failed)", file=sys.stderr)
+                    return 1
+                registry = hub
+                instructions = "\n".join(f"[{n}] {i}" for n, i in hub.instructions.items())
+            else:
+                registry = default_registry(agent=True)
+            ar = run_agent(args.task, settings, registry, model=args.model, on_step=show, instructions=instructions,
                            limits=Limits(args.max_steps, args.max_tokens, args.max_cost, args.timeout, args.max_repeats))
         except DeskError as exc:
             print(f"desk: error: {exc}", file=sys.stderr)
             return 1
+        finally:
+            if hub:
+                hub.close()
         if args.trace_file:
             import json as _j
             with open(args.trace_file, "w", encoding="utf-8") as f:

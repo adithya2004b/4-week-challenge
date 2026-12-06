@@ -31,3 +31,4 @@ htmlcov/
 # Generated extraction output (mock or model runs; regenerate with `desk extract`)
 results.jsonl
 needs_review.jsonl
+node_modules/

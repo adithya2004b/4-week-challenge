@@ -44,3 +44,10 @@
 | D41 | `draft_email` writes files only, and no sending code exists | Hard rule: never send real email without permission |
 | D42 | Repeat detector refuses the 3rd identical call and stops the run | Cheap guard against the most common loop |
 | D43 | `find_orders` added in Ch7, not Ch6 | Closes the gap that Ch6's Break-it exposed |
+| D44 | Reuse the Ch6/7 Pydantic models and registry behind the MCP server instead of rewriting tools | One source of truth; the model sees the same schemas and descriptions |
+| D45 | Scope check runs inside each tool as well as at the HTTP edge; the HTTP server fails closed with no token | A valid read token must not reach write tools; defence in depth |
+| D46 | Static bearer tokens from a mode-600 file, `validate_token_resource=False` | Full OAuth server is out of scope; the limitation is stated in NOTES. Replace with an issuer before any real deployment |
+| D47 | HTTP runs stateless (`stateless_http=True`) | Spec 2026-07-28 is stateless; lets any instance serve any request (LB test) |
+| D48 | Hub exposes plain tool names, prefixing `server__` only on collision | Keeps prompts readable while avoiding silent shadowing |
+| D49 | `desk run` stays opt-in for MCP (`--mcp-config`); default is still the Ch7 in-process registry | Regression tests and offline use keep working; the agent module itself has no tools |
+| D50 | Third-party MCP servers pinned by exact version with a committed lockfile | Supply-chain hygiene (full review in Ch14) |

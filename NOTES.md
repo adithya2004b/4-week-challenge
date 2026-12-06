@@ -301,3 +301,45 @@ Todo-list planning tool: **NOT RUN**.
 
 ### Outstanding API-dependent items (BLOCKED)
 Real planning quality, natural stopping, loop behaviour of a real model, email wording and clause choice, todo-tool stretch, and every earlier BLOCKED item.
+
+## Challenge 8 — MCP
+**Environment limitation:** no `ANTHROPIC_API_KEY`, so every agent run is the rule-based mock planner (not evidence of model behaviour). Token figures are `chars/4` **estimates**, not provider counts. No IDE assistant or desktop app exists in this sandbox, so the "off-the-shelf client" check was done with the official **MCP Inspector 2.18.0** only.
+
+### What was built
+- **`meridian-ops` MCP server** (`src/desk/mcp_server.py`, `desk mcp-serve`): the 7 Desk tools generated from the same Pydantic models as before (full JSON Schema incl. patterns and descriptions advertised), `readOnlyHint`/`destructiveHint` annotations, structured output (`outputSchema` + `structuredContent`), 13 policy documents as resources `policy://<file>.md`, and the prompt `delay-apology(order_id)`. Server `instructions` carry domain guidance.
+- **Transports:** stdio, and Streamable HTTP (`--http`, run **stateless**). The installed SDK (`mcp` 2.3.0) negotiates protocol **2026-07-28** (asserted in tests for both transports).
+- **Auth on HTTP:** bearer tokens from a file created on first start (mode 600, never overwritten, never printed). `ops:read` for read tools, `ops:write` for `draft_email`. Missing/invalid token -> HTTP 401. The scope is checked again **inside the tool**, so a valid read-scoped token still cannot call a write tool, and an enforcing server fails closed if no token is present.
+- **Agent as MCP client** (`src/desk/mcp_client.py`, `desk run --mcp-config mcp_servers.json`): `McpHub` connects to every server in the config (stdio command or HTTP url + headers with `${ENV}` expansion), discovers tools, and plugs into the unchanged agent loop. A dead server is reported and skipped. Name collisions are prefixed `server__tool`. `agent.py` now mentions **no** business tool (a test greps it for all 7 names); any tool result with an `artifact` field is tracked generically.
+- **Third-party servers:** official filesystem server (v2.4.2) connected next to `meridian-ops`; memory, everything and sequential-thinking used for the Break-it. Versions are pinned in `mcp_third_party/package.json` plus lockfile (supply-chain hygiene; descriptions from third-party servers are still treated as untrusted text, see Ch14).
+- Stretch done: tool annotations, structured output, two server instances behind a round-robin balancer (`scripts/rr_proxy.py`).
+
+### Acceptance criteria
+| Criterion | Result | Evidence |
+|---|---|---|
+| Agent contains zero hard-coded business tools | **PASS** | `test_agent_module_contains_no_business_tools`; the Apex task runs with the tool list coming only from the config file |
+| Same server works from my agent and an off-the-shelf client | **PASS (Inspector) / IDE or desktop app NOT RUN** | agent over stdio and HTTP; MCP Inspector `tools/list`, `tools/call`, `resources/list` (13) against both transports |
+| Unauthenticated HTTP request rejected | **PASS** | raw POST without token and with a wrong token -> 401 + `WWW-Authenticate`; Inspector without a token cannot connect |
+| Read-scoped token cannot call a write tool | **PASS** | reader token: `get_order` ok, `draft_email` -> `isError` "insufficient_scope: needs ops:write"; no draft file was written. Writer token succeeds |
+| Apex task still completes through MCP | **PASS (loop + tools) / model planning NOT RUN** | mock planner: 6 steps, 26 calls, 6 drafts via the MCP server |
+| Stretch: annotations, structured outputs | PASS | tests |
+| Stretch: two instances behind a round-robin LB | PASS | 6 client connections alternated across both backends, all correct |
+
+Tests: `pytest` -> **221 passed** (22 new; ~21 s because they start real subprocesses).
+
+### Break it (measured)
+1. **Five servers (meridian-ops, filesystem, memory, everything, sequential-thinking): 56 tools, 45,130 chars ~ 11,282 tokens of tool definitions on every request before the user typed anything.** Per server: ops 7 tools ~1.5k, filesystem 16 ~3.6k, memory 9 ~2.1k, everything 23 ~3.4k, sequential-thinking 1 ~0.6k. The one third-party filesystem server costs 2.4x all of Desk's own tools. A trivial `Where is MS-10422?` went from ~1.8k input tokens (Ch7, in-process) to 5.5k with two servers.
+2. **30-step task over five servers (mock endless-lookup scenario):** input per step 12,633 -> 13,058 (step 2) -> 13,848 (10) -> 15,164 (20) -> 16,498 (30); 439,676 input tokens in total, est. $1.34 at the assumed prices. Roughly 11.3k of every step is tool definitions (constant), and the climbing part is raw tool results that are resent. **"Ask at the end what the original instruction was": NOT RUN (needs a real model).** The risk is structural: the instruction sits 30 steps back under ~5k tokens of JSON.
+3. **Restart and ask what the customer said yesterday:** nothing to recall by construction. `desk run` keeps its history in a Python list and saves no session; the only artefact on disk is the tool-call log. (Challenge 9 adds memory.)
+
+### Findings / bugs
+- `mcp` 2.x renamed `FastMCP` to `MCPServer`, depends on `httpx2`, and has a stateless modern protocol with `server/discover`; the 1.x tutorials do not apply.
+- Local `from pathlib import Path` / `import os` inside `cli.main` shadowed the module imports and crashed the new commands (UnboundLocalError). Found by running them, fixed.
+- The SDK derives schemas from function signatures and drops Pydantic field descriptions; Desk overrides the advertised schema with the registry's, so the model sees the same documentation as in Ch6/7.
+- A tool failure over MCP arrives as `isError` text; the hub parses the structured error back out so the agent keeps seeing `{type, message}`.
+- The agent's own token total includes tool definitions, so adding a server silently makes every step more expensive. Nothing in Ch8 limits that (Ch9: load tools on demand).
+
+### Not done / limits
+Real OAuth (authorization server, dynamic client registration) is not implemented: tokens are static and `validate_token_resource` is off (they carry no audience). IDE assistant / desktop app test NOT RUN. Real-model behaviour with MCP tools NOT RUN. Windows/containers not tried.
+
+### Outstanding API-dependent items (BLOCKED)
+Everything that needs a model: tool selection among 56 tools, the "what was the original instruction" check, plus all earlier BLOCKED items.
