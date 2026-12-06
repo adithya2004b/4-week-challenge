@@ -15,7 +15,7 @@ import time
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
-from typing import Any, Callable, Optional
+from typing import Any, Callable, Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
@@ -62,6 +62,21 @@ class SearchPoliciesArgs(BaseModel):
     model_config = ConfigDict(extra="forbid")
     query: str = Field(..., min_length=3, description="A self-contained question or keywords about Meridian policy, e.g. 'return window for opened items'.")
     as_of: Optional[str] = Field(None, description="YYYY-MM-DD. Only for questions about what the policy was on an earlier date; omit for the current policy.")
+
+
+class FindOrdersArgs(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    customer: Optional[str] = Field(None, description="Customer name or part of it, case-insensitive, e.g. 'Apex Industries'.")
+    status: Optional[Literal["processing", "shipped", "delivered", "cancelled", "returned"]] = Field(None, description="Only orders with this status.")
+    min_days_late: Optional[int] = Field(None, ge=0, description="Only orders at least this many days late (6 finds orders delayed MORE than 5 days).")
+    limit: int = Field(50, ge=1, le=100, description="Maximum orders to return (default 50, max 100).")
+
+
+class DraftEmailArgs(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    to: str = Field(..., description="One recipient address: the customer's contact_email from get_order. Never an address you invented.")
+    subject: str = Field(..., min_length=3, max_length=200, description="Single-line subject.")
+    body: str = Field(..., min_length=20, max_length=5000, description="Plain-text email body, ready for a person to review and send.")
 
 
 # ------------------------------------------------------------------ safe calculator
@@ -135,14 +150,16 @@ class ToolContext:
     today: date
     retriever: Any = None          # lazily built Ch5 retriever
     log_path: Path | None = None
+    outbox: Path = Path("outbox")
 
 
 class ToolRegistry:
-    def __init__(self, ctx: ToolContext, descriptions: dict[str, str] | None = None):
+    def __init__(self, ctx: ToolContext, descriptions: dict[str, str] | None = None, agent: bool = False):
         self.ctx = ctx
+        self.agent = agent
         self.tools: dict[str, Tool] = {}
         self._catalog: list[dict] | None = None
-        for t in self._build():
+        for t in self._build() + (self._agent_tools() if agent else []):
             if descriptions and t.name in descriptions:      # stretch: experiment with worse descriptions
                 t.description = descriptions[t.name]
             self.tools[t.name] = t
@@ -200,24 +217,56 @@ class ToolRegistry:
         return self._catalog
 
     # ---- tool implementations
-    def _get_order(self, a: GetOrderArgs):
-        with self._db() as con:
-            o = con.execute("SELECT * FROM orders WHERE id=?", (a.order_id,)).fetchone()
-            if o is None:
-                raise ToolError("not_found", f"No order with id {a.order_id}. Check the number with the customer; order ids look like MS-10001 to MS-10500.")
-            lines = [dict(r) for r in con.execute("SELECT sku, description, qty, unit_price, line_total FROM order_lines WHERE order_id=? ORDER BY id", (a.order_id,))]
-        today = self.ctx.today
+    def _late(self, o) -> int | None:
         promised = date.fromisoformat(o["promised_date"])
         if o["delivered_date"]:
             late = (date.fromisoformat(o["delivered_date"]) - promised).days
         elif o["status"] in ("shipped", "processing"):
-            late = (today - promised).days
+            late = (self.ctx.today - promised).days
         else:
-            late = None
-        late = None if late is None else max(late, 0)
-        return {"id": o["id"], "customer": o["customer"], "status": o["status"], "order_date": o["order_date"], "promised_date": o["promised_date"],
-                "ship_date": o["ship_date"], "delivered_date": o["delivered_date"], "carrier": o["carrier"], "total_inr": o["total"], "notes": o["notes"],
-                "days_late": late, "delayed_more_than_5_days": bool(late and late > 5), "days_late_as_of": today.isoformat(), "lines": lines}
+            return None
+        return max(late, 0)
+
+    def _get_order(self, a: GetOrderArgs):
+        with self._db() as con:
+            o = con.execute("SELECT o.*, c.contact_email FROM orders o JOIN customers c ON c.customer_id = o.customer_id WHERE o.id=?", (a.order_id,)).fetchone()
+            if o is None:
+                raise ToolError("not_found", f"No order with id {a.order_id}. Check the number with the customer; order ids look like MS-10001 to MS-10500.")
+            lines = [dict(r) for r in con.execute("SELECT sku, description, qty, unit_price, line_total FROM order_lines WHERE order_id=? ORDER BY id", (a.order_id,))]
+        late = self._late(o)
+        return {"id": o["id"], "customer": o["customer"], "contact_email": o["contact_email"], "status": o["status"], "order_date": o["order_date"],
+                "promised_date": o["promised_date"], "ship_date": o["ship_date"], "delivered_date": o["delivered_date"], "carrier": o["carrier"],
+                "total_inr": o["total"], "notes": o["notes"], "days_late": late, "delayed_more_than_5_days": bool(late and late > 5),
+                "days_late_as_of": self.ctx.today.isoformat(), "lines": lines}
+
+    def _find_orders(self, a: FindOrdersArgs):
+        sql, params = "SELECT id, customer, status, promised_date, delivered_date FROM orders WHERE 1=1", []
+        if a.customer:
+            sql += " AND lower(customer) LIKE ?"; params.append(f"%{a.customer.lower()}%")
+        if a.status:
+            sql += " AND status = ?"; params.append(a.status)
+        with self._db() as con:
+            rows = con.execute(sql + " ORDER BY id", params).fetchall()
+        out = []
+        for r in rows:
+            late = self._late(r)
+            if a.min_days_late is not None and (late is None or late < a.min_days_late):
+                continue
+            out.append({"id": r["id"], "customer": r["customer"], "status": r["status"], "promised_date": r["promised_date"], "days_late": late})
+        return {"count": len(out), "returned": min(len(out), a.limit), "truncated": len(out) > a.limit, "days_late_as_of": self.ctx.today.isoformat(), "orders": out[:a.limit]}
+
+    def _draft_email(self, a: DraftEmailArgs):
+        import re as _re
+        if not _re.fullmatch(r"[^@\s<>,;]+@[^@\s<>,;]+\.[^@\s<>,;]+", a.to):
+            raise ToolError("invalid_arguments", f"'{a.to}' is not a single valid email address.")
+        if "\n" in a.subject or "\r" in a.subject:
+            raise ToolError("invalid_arguments", "subject must be a single line.")
+        out = self.ctx.outbox
+        out.mkdir(parents=True, exist_ok=True)
+        n = len(list(out.glob("draft-*.txt"))) + 1
+        path = out / f"draft-{n:04d}.txt"
+        path.write_text(f"DRAFT - NOT SENT\nTo: {a.to}\nSubject: {a.subject}\nSaved: {time.strftime('%Y-%m-%dT%H:%M:%S')}\n\n{a.body}\n", encoding="utf-8")
+        return {"draft_id": path.stem, "path": str(path), "sent": False, "note": "Saved to the outbox for human review. Nothing was sent."}
 
     def _search_catalog(self, a: SearchCatalogArgs):
         words = [w for w in a.query.lower().split() if w]
@@ -253,6 +302,19 @@ class ToolRegistry:
         return {"query": a.query, "as_of": as_of.isoformat(), "notes": notes,
                 "passages": [{"citation": h.chunk.id, "text": " ".join(h.chunk.text.split())[:900]} for h in tr.final if not h.chunk.id.startswith("catalog.csv")]}
 
+    def _agent_tools(self) -> list[Tool]:
+        return [
+            Tool("find_orders",
+                 "List orders matching filters: customer name (partial, case-insensitive), status, and minimum days late. Returns order ids with status, promised date and days_late "
+                 "(no line items; call get_order for those). Use it to discover which orders to look at, e.g. customer='Apex Industries' with min_days_late=6 finds orders delayed "
+                 "MORE than 5 days. Results are capped by `limit`; check `truncated`.",
+                 FindOrdersArgs, self._find_orders),
+            Tool("draft_email",
+                 "Save a DRAFT email to the outbox folder for a human to review. It never sends anything. Use the customer's contact_email from get_order as `to`, "
+                 "quote the order id, promised date and the policy clause you were given by search_policies (with its citation id). One call = one draft.",
+                 DraftEmailArgs, self._draft_email),
+        ]
+
     def _build(self) -> list[Tool]:
         return [
             Tool("get_order",
@@ -282,8 +344,10 @@ class ToolRegistry:
         ]
 
 
-def default_registry(data_dir: str | Path | None = None, log_path: str | Path | None = None, descriptions: dict[str, str] | None = None) -> ToolRegistry:
+def default_registry(data_dir: str | Path | None = None, log_path: str | Path | None = None, descriptions: dict[str, str] | None = None,
+                     agent: bool = False, outbox: str | Path | None = None) -> ToolRegistry:
     d = Path(data_dir or os.environ.get("DESK_DATA_DIR", "data"))
     today = date.fromisoformat(os.environ.get("DESK_TODAY", REFERENCE_TODAY))
     lp = Path(log_path) if log_path else Path(os.environ.get("DESK_TOOL_LOG", ".desk/tool_calls.jsonl"))
-    return ToolRegistry(ToolContext(d, today, log_path=lp), descriptions)
+    ob = Path(outbox or os.environ.get("DESK_OUTBOX", "outbox"))
+    return ToolRegistry(ToolContext(d, today, log_path=lp, outbox=ob), descriptions, agent)

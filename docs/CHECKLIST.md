@@ -14,7 +14,7 @@ Legend: `[ ]` open, `[x]` done and verified (evidence in NOTES.md / ACTIVITY_LOG
 - [x] **Ch5 Advanced RAG** (implemented with lexical stand-ins; recall@5 target PARTIAL, see NOTES.md) — golden set 40 Qs · recall@5, MRR, faithfulness · structure-aware chunks w/ context header · dense top20 + BM25 top20 → RRF top20 → cross-encoder → top5 · query rewriting · effective-date filtering · ablation table · *Done:* recall@5 >= 0.85 **measured**; exact SKU works; newer policy answer says so
 ## Stage 3 — Hands
 - [x] **Ch6 Tool calling** (implemented; model behaviour BLOCKED, mock planner only; see NOTES.md) — get_order, search_catalog, check_stock, calculate (safe eval), search_policies · validated args · structured errors · parallel calls · logged
-- [ ] **Ch7 Agent loop** — loop, max steps / budget / timeout / repeat detector · draft_email → outbox/ (no send) · agentic RAG · trace · Apex task end-to-end · impossible task stops on budget
+- [x] **Ch7 Agent loop** (implemented; model planning BLOCKED, mock planner only; see NOTES.md) — loop, max steps / budget / timeout / repeat detector · draft_email → outbox/ (no send) · agentic RAG · trace · Apex task end-to-end · impossible task stops on budget
 - [ ] **Ch8 MCP** — meridian-ops server (tools, resources, prompt) · stdio + Streamable HTTP · auth + read/write scopes · agent as MCP client w/ config · third-party server · zero hard-coded tools
 ## Stage 4 — Last
 - [ ] **Ch9 Context + memory** — budget meter · tool-result hygiene · compaction · tool search · scratchpad · per-customer memory · prompt caching · 60-step task · cost table

@@ -23,6 +23,9 @@ desk ingest                         # Ch4: index data/policies (idempotent)
 desk ask [--debug] "question"       # Ch4: answer from policies with citations
 desk extract && desk eval-extract   # Ch3: emails -> OrderRequest JSON, accuracy vs 15 labels
 python scripts/ch04_probe.py        # Ch4: informal retrieval probe
+desk eval-rag                       # Ch5: recall@5 / MRR / ablation
+desk ask --tools "question"         # Ch6: one round of tool calling
+desk run "task" [--max-steps N --max-tokens N --max-cost USD --timeout S --trace-file F]   # Ch7: agent loop (drafts go to outbox/, never sent)
 ```
 
 ## Layout

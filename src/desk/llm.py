@@ -68,6 +68,9 @@ class MockBackend:
             if self.kind == "timeout":
                 raise anthropic.APITimeoutError(request=req)
             raise anthropic.APIConnectionError(message="simulated network failure", request=req)
+        if "tools" in kw and "operations agent" in kw.get("system", ""):  # agent-loop request (Ch7)
+            from .mock_agent import mock_agent_response
+            return mock_agent_response(kw)
         if "tools" in kw:  # tool-calling request: rule-based mock planner
             from .mock_tools import mock_tool_response
             return mock_tool_response(kw)
