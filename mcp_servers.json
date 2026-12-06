@@ -1,0 +1,6 @@
+{
+  "servers": {
+    "meridian-ops": {"command": "desk", "args": ["mcp-serve"]},
+    "filesystem": {"command": "node", "args": ["mcp_third_party/node_modules/@modelcontextprotocol/server-filesystem/dist/index.js", "outbox"]}
+  }
+}

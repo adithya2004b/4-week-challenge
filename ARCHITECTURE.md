@@ -112,3 +112,26 @@ flowchart TD
   X --> O[(outbox/draft-NNNN.txt\nnever sent)]
   X --> DB[(orders.db read-only)]
 ```
+
+## Challenge 8: MCP
+```mermaid
+flowchart LR
+  subgraph Clients
+    A[desk run: agent loop] --> H[McpHub client]
+    I[MCP Inspector]
+    X[IDE / desktop app - not tested here]
+  end
+  H -- stdio --> S[meridian-ops server]
+  H -- stdio --> FS[filesystem server - third party]
+  H -- Streamable HTTP + bearer --> LB[round-robin LB]
+  I -- stdio or HTTP --> S
+  LB --> S1[meridian-ops #1] & S2[meridian-ops #2]
+  S --> T[ToolRegistry: orders.db ro, catalog, Ch5 retriever, outbox]
+  S1 --> T
+  S2 --> T
+  subgraph HTTP edge
+    AU{token valid?} -- no --> R401[401]
+    AU -- yes --> SC{scope ops:read / ops:write per tool}
+  end
+```
+Config file `mcp_servers.json` is the only place the agent learns which tools exist.

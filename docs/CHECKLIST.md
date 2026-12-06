@@ -15,7 +15,7 @@ Legend: `[ ]` open, `[x]` done and verified (evidence in NOTES.md / ACTIVITY_LOG
 ## Stage 3 — Hands
 - [x] **Ch6 Tool calling** (implemented; model behaviour BLOCKED, mock planner only; see NOTES.md) — get_order, search_catalog, check_stock, calculate (safe eval), search_policies · validated args · structured errors · parallel calls · logged
 - [x] **Ch7 Agent loop** (implemented; model planning BLOCKED, mock planner only; see NOTES.md) — loop, max steps / budget / timeout / repeat detector · draft_email → outbox/ (no send) · agentic RAG · trace · Apex task end-to-end · impossible task stops on budget
-- [ ] **Ch8 MCP** — meridian-ops server (tools, resources, prompt) · stdio + Streamable HTTP · auth + read/write scopes · agent as MCP client w/ config · third-party server · zero hard-coded tools
+- [x] **Ch8 MCP** (implemented; real-model use BLOCKED; IDE/desktop client NOT RUN, MCP Inspector PASS; see NOTES.md) — meridian-ops server (tools, resources, prompt) · stdio + Streamable HTTP · auth + read/write scopes · agent as MCP client w/ config · third-party server · zero hard-coded tools
 ## Stage 4 — Last
 - [ ] **Ch9 Context + memory** — budget meter · tool-result hygiene · compaction · tool search · scratchpad · per-customer memory · prompt caching · 60-step task · cost table
 - [ ] **Ch10 Harness** — permissions (allow/ask/deny + arg rules, modes) · hooks · sandbox (no net, one dir) · skills · AGENTS.md · JSONL sessions + --resume · self-verification
