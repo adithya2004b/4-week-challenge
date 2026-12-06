@@ -261,3 +261,43 @@ Deliberately worsening one tool description to watch selection degrade: **NOT RU
 
 ### Outstanding API-dependent items (BLOCKED)
 Real tool selection and argument quality; whether the model always routes arithmetic through `calculate`; wording of answers to errors and not-found; the bad-description stretch; every earlier BLOCKED item.
+
+## Challenge 7 — Agent loop from scratch
+**Environment limitation:** no `ANTHROPIC_API_KEY`. The "model" in every run is `mock_agent.py`, a **history-driven rule-based planner, not an LLM**. It proves the loop, the stop conditions, the tools and the trace. It says nothing about whether a real model plans well, stops by itself, or avoids loops. Mock output is labelled "MOCK PROVIDER" and is not evidence for model-dependent criteria.
+
+### What was built
+`desk run "<task>"` (`src/desk/agent.py`, 200 lines, raw SDK, no framework): while the model asks for tools, execute **all** requested calls, append `assistant` + `tool_result` messages, call again. The model decides when to stop (no `tool_choice` forcing).
+New tools: `find_orders` (customer / status / min_days_late / limit, read-only, reports `count`, `returned`, `truncated`), `draft_email` (validates one address and a one-line subject, writes `outbox/draft-NNNN.txt` starting `DRAFT - NOT SENT`, returns `sent: false`; no SMTP code exists anywhere, asserted by a test). `get_order` now also returns `contact_email`.
+Stop conditions, checked **before** each model call: `max_steps` 15, `max_tokens` 60,000, `max_cost_usd` 0.50, `timeout_s` 120 (injectable clock), and a **repeat detector** (same tool + same arguments, argument order ignored, more than 2 times: the third request is refused and the run stops with `repeated_call`). On any stop Desk prints a partial report **derived from the trace** (what was done, drafts saved, "NOT complete"), never from the model. A provider outage ends the run with status `error`. Exit code 0 only if `finished`, else 2. `--trace-file` writes one JSON row per step.
+Agentic RAG here is just the existing `search_policies` tool that the model chooses to call (or not).
+
+### Acceptance criteria
+| Criterion | Result | Evidence |
+|---|---|---|
+| Apex task completes end to end | **PASS (loop + tools) / model planning NOT RUN** | mock: 6 steps, 26 tool calls, 6 drafts; the 6 order ids equal `find_orders(Apex, min_days_late=6)`; stock figures in every draft equal `check_stock`; each draft quotes `[delay-and-compensation.md#2]`. Example checked by hand against the DB: MS-10037 promised 2026-08-09, delivered 2026-08-15 (6 days late) |
+| Nothing is sent | PASS | drafts only in `outbox/`; test greps `tools.py` for smtplib/sendmail/requests |
+| Policy search happens only when the model wants it | PASS (plumbing) | "Where is MS-10422?" run: `get_order` only, no `search_policies` |
+| Each step is visible | PASS | trace per step: tokens (step and cumulative), seconds, each call with args and result size |
+| Impossible task stops on a budget with a useful report | PASS | "every SKU in the catalog": stops `max_steps` at 12 and `token_budget` at 9,000 (used 9,026, overshoot is at most one step) and prints what was checked plus "NOT complete" |
+| Repeated identical call is caught | PASS | `repeated_call` after the 3rd identical `get_order` |
+| Provider outage / timeout end cleanly | PASS | tests: `error` and `timeout` (fake clock) |
+
+Tests: `pytest` -> **199 passed** (24 new).
+
+### Break it
+- Apex run, mock planner: input tokens per step grew 1,835 -> 4,551 -> 4,973 -> 6,230 (23,271 total in, ~$0.08) because every earlier tool result is resent each step. 26 calls produced 6 emails, and most of the context is raw `check_stock` and `get_order` output. This is the Challenge 9 problem, observed rather than assumed.
+- Teammate wants the same tools in their IDE: the tools exist only inside Desk's Python process (registry + our own message loop), so they cannot be reached from an IDE without re-implementing the tool schemas there. That is the motivation for MCP (Ch8).
+- Glue code size: `agent.py` 200 lines + 353 lines of tools/registry (incl. 8 tool definitions) are custom. Every new client (IDE, another agent) needs its own copy of schema plumbing, validation and the call log.
+- Integration arithmetic: 5 agents x 10 systems = 50 bespoke connectors, versus 5 + 10 = 15 when both sides speak one protocol. Stated as reasoning, not measured.
+- A real-model loop failure (looping, stopping early, hallucinating a stock figure) was **NOT OBSERVED** because no model was available; the guards exist because those failures are expected, not because they were seen.
+
+### Stretch
+Todo-list planning tool: **NOT RUN**.
+
+### Findings
+- A bug found while testing: the repeat detector stopped correctly but the trace showed the refused call as a plain final answer. Fixed (`Step.refused`, shown as "STOPPED: refused repeated call ...") with a regression test.
+- Stop checks run before the call, so a budget can be exceeded by at most one step; the report says so.
+- Letting the model produce the "partial report" would be unsafe (it may claim success); Desk builds it from the trace.
+
+### Outstanding API-dependent items (BLOCKED)
+Real planning quality, natural stopping, loop behaviour of a real model, email wording and clause choice, todo-tool stretch, and every earlier BLOCKED item.

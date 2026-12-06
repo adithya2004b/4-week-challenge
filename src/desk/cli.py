@@ -41,6 +41,15 @@ def build_parser() -> argparse.ArgumentParser:
     r = sub.add_parser("eval-rag", help="golden-set retrieval metrics (recall@5, MRR) and the ablation table")
     r.add_argument("--golden", default="data/eval/golden.jsonl")
     r.add_argument("--data", default="data")
+    r = sub.add_parser("run", help="run the agent loop on a multi-step task (tools, stop conditions, readable trace)")
+    r.add_argument("task")
+    r.add_argument("--model")
+    r.add_argument("--max-steps", type=int, default=15)
+    r.add_argument("--max-tokens", type=int, default=60000, help="cumulative input+output token budget")
+    r.add_argument("--max-cost", type=float, default=0.50, help="USD budget (estimated)")
+    r.add_argument("--timeout", type=float, default=120.0, help="wall-clock seconds")
+    r.add_argument("--max-repeats", type=int, default=2)
+    r.add_argument("--trace-file", help="also write the trace as JSONL")
     e = sub.add_parser("extract", help="extract structured OrderRequests from all emails -> results.jsonl (+ needs_review.jsonl)")
     e.add_argument("--emails", default="data/emails")
     e.add_argument("--out", default="results.jsonl")
@@ -144,6 +153,31 @@ def main(argv: list[str] | None = None) -> int:
         if settings.provider == "mock":
             print("\nNOTE: results came from the rule-based MOCK extractor, not a model; accuracy is not LLM evidence.")
         return 0
+    if args.cmd == "run":
+        from .agent import Limits, format_step, run_agent
+        from .tools import default_registry
+        steps_out = []
+        def show(s):
+            print(format_step(s), flush=True)
+            steps_out.append(s)
+        try:
+            ar = run_agent(args.task, settings, default_registry(agent=True), model=args.model, on_step=show,
+                           limits=Limits(args.max_steps, args.max_tokens, args.max_cost, args.timeout, args.max_repeats))
+        except DeskError as exc:
+            print(f"desk: error: {exc}", file=sys.stderr)
+            return 1
+        if args.trace_file:
+            import json as _j
+            with open(args.trace_file, "w", encoding="utf-8") as f:
+                for s in steps_out:
+                    f.write(_j.dumps({"step": s.n, "in": s.input_tokens, "out": s.output_tokens, "cumulative": s.total_tokens, "text": s.text, "elapsed_s": round(s.elapsed_s, 3),
+                                      "calls": [{"tool": c.name, "args": c.args, "ok": c.ok, "result_chars": c.result_chars, "error": c.error_type} for c in s.calls]}) + "\n")
+        print()
+        print(ar.text)
+        print()
+        print(f"--- status {ar.status} | steps {len(ar.steps)} | tool calls {ar.tool_calls} | tokens in {ar.input_tokens} out {ar.output_tokens} | {ar.elapsed_s:.2f}s | "
+              f"est. cost ${ar.cost_usd:.6f} | {ar.model}{' | MOCK PROVIDER' if ar.mock else ''} ---")
+        return 0 if ar.status == "finished" else 2
     if args.cmd == "ask" and args.tools:
         from .toolcall import answer_with_tools
         from .tools import default_registry

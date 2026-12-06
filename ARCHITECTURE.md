@@ -96,3 +96,19 @@ sequenceDiagram
   M-->>U: final answer
   Note over U,M: exactly one round: dependent multi-step tasks cannot complete
 ```
+
+## Challenge 7: agent loop
+```mermaid
+flowchart TD
+  T[desk run task] --> L{limits ok?\nsteps / tokens / cost / time}
+  L -- no --> R[partial report built from the trace]
+  L -- yes --> M[model call with tools]
+  M -- end_turn --> F[final answer]
+  M -- tool_use xN --> RP{same call > 2 times?}
+  RP -- yes --> R
+  RP -- no --> X[ToolRegistry.execute each call]
+  X --> H[append assistant + tool_result to history]
+  H --> L
+  X --> O[(outbox/draft-NNNN.txt\nnever sent)]
+  X --> DB[(orders.db read-only)]
+```

@@ -38,3 +38,9 @@
 | D35 | Final call uses `tool_choice: none` | Enforces the single round honestly; exposes (rather than hides) the need for a loop |
 | D36 | `desk ask --tools` is opt-in; default `ask` stays the Ch5 RAG path | Keeps earlier regression tests and behaviour intact |
 | D37 | No list-orders tool in Ch6 | Spec tool list is fixed; the gap is the Break-it finding and is closed in Ch7 |
+| D38 | Agent loop is hand-written, ~200 lines, no framework | Spec Ch7: understand the loop before using one |
+| D39 | Limits are checked before each model call; overshoot is at most one step | Simple and predictable; documented in the report |
+| D40 | The partial report on a stop is built from the trace, not by asking the model | A model could claim success; the trace cannot |
+| D41 | `draft_email` writes files only, and no sending code exists | Hard rule: never send real email without permission |
+| D42 | Repeat detector refuses the 3rd identical call and stops the run | Cheap guard against the most common loop |
+| D43 | `find_orders` added in Ch7, not Ch6 | Closes the gap that Ch6's Break-it exposed |
